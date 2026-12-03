@@ -9,6 +9,11 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Iteration 5: related-tests hook and the iteration process (D1)
+- [x] `scripts/related-tests.mjs` with an exported `relatedTests(file)` and a test for it
+- [x] `.kiro/hooks/related-tests.json` (v1), `test-on-save.json` rewritten in v1 without `src/`
+- [x] KIRO.md: "Iteration process" section with the five commits
+
 ## Iteration 4: CSV export (R15)
 - [x] `spec` field in `data/catalog.json`
 - [x] `src/csv.js`: cell quoting, formula guard, BOM, rows for storeroom + sites in zh / en

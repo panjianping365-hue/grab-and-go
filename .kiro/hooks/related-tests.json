@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Related tests on new src file",
+      "description": "D1: a new src/ module runs the tests that depend on it, and is reported if no test does.",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)src/[^/]+\\.js$",
+      "action": { "type": "command", "command": "node scripts/related-tests.mjs {{filePath}}" },
+      "timeout": 120
+    },
+    {
+      "name": "Related tests on src save",
+      "description": "D1: saving a src/ module runs only the tests that depend on it, directly or through other src modules.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/[^/]+\\.js$",
+      "action": { "type": "command", "command": "node scripts/related-tests.mjs {{filePath}}" },
+      "timeout": 120
+    }
+  ]
+}

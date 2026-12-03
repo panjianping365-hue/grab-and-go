@@ -18,14 +18,39 @@ When the owner changed direction mid-build ("make it the world's simplest in/out
 These rules shaped real decisions, for example: unreadable counts come back as `null` and the UI asks the worker. The model never fills them in.
 
 ## Hooks
-`.kiro/hooks/test-on-save.json` — when a file in `src/`, `test/` or `server.js` is saved, Kiro runs `npm test` and fixes the code, not the test. The suite grew from 4 to 21 tests as features were added (inventory rules, sentence parsing with Chinese numerals, barcodes, the vision API contract, reset).
+Both hooks use the Kiro v1 hook format (`version: "v1"`, PascalCase triggers).
+- `.kiro/hooks/related-tests.json` — `PostFileCreate` and `PostFileSave` on `src/*.js` run `node scripts/related-tests.mjs {{filePath}}`. The script reads the `import` lines in `src/`, walks back from the changed file to every module that depends on it, and runs only the test files that import one of them. Saving `src/csv.js` runs 19 tests in 2 files instead of the whole suite; a new `src/` file that no test imports fails the hook with "No test depends on … Add one", so a module can't land without a test.
+- `.kiro/hooks/test-on-save.json` — `PostFileSave` on `test/*.js` or `server.js` runs `npm test`, plus an agent prompt: fix the code, not the test. This file started in the pre-1.0 `when/then` format, which current Kiro does not load; iteration 5 rewrote it in v1 and moved `src/` to the related-tests hook so a save runs tests once.
 
 ## Property-based testing
 `test/property.test.js`, guided by `.kiro/steering/testing.md`. No library: a seeded random generator (the seed is in the test name, `PBT_SEED=<n> npm test` replays it).
 - **P1-P3, the books:** 200 runs × 50 random operations (take out, receive, return, stock count), including bad items, zero, negative and fractional quantities. After every step stock must be a whole number ≥ 0, a failed operation must change nothing and log nothing, and replaying the log from the starting stock must give today's stock.
 - **P4, speech:** 500 random sentences mixing item names, model numbers, digits and Chinese numerals in any order must parse back to the same counts.
 
+- **P5, undo:** 200 runs × 40 random changes; after any successful change, undo must put stock *and* per-site totals back exactly as they were, be logged as its own record, and refuse a second undo without changing anything. P3's log replay was extended so the log, undos included, still explains every unit of stock.
+
 P4 caught a real bug on its first run that our example tests missed: in "两台GX300 11交换机" the digits of the model number ran into the next count, so the worker would have taken out **30011** switches. The fix limits the look-back to the end of the previous item; the failing sentence is now a regression test.
+
+P5 also failed on its first run: stock came back right, but site totals kept an `"item": 0` entry after a take-out was undone. Harmless on screen, wrong in an export. `bySite()` now drops items that net to zero.
+
+## Iteration process
+After the first build, every change followed the same loop, one change per commit:
+
+1. **Spec first.** Add or change a numbered requirement in `requirements.md`, the how in `design.md`, unchecked tasks in `tasks.md`. Each increment maps to a real behavior change; no placeholder specs.
+2. **Code**, then the tests the requirement names (failure branches, properties).
+3. **Hooks run tests while editing** (related tests on `src/` saves, the full suite on test saves).
+4. **Run the whole suite**, check the tasks off, commit that round alone, push.
+5. **Check it for real**: a headless-Chrome run of the screen for UI changes, `curl` for HTTP.
+
+Five rounds after the hackathon build, as an example (`git log --oneline` shows each one):
+
+| # | Commit | Requirement | What changed |
+|---|---|---|---|
+| 1 | `cb77d48` | R12 | `render.yaml` declares auto-deploy (`autoDeployTrigger: commit`, `autoDeploy: true`). Checking why pushes still did not deploy found the real cause: the repo has no Render webhook (the service was created from a public repo URL), so the design notes the GitHub App install needed. |
+| 2 | `b9fa9ab` | R13 | Recognition failures (network, 429, timeout, 5xx, bad reply) no longer fail the preview: spoken items and the material list stay, the screen says "temporarily unavailable, please retry", "nothing recognized" is a separate message, the photo and sentence are kept, Confirm waits. 14 failure-branch tests. |
+| 3 | `e67aec0` | R14 | Undo the last stock change, logged as its own record; property test P5. |
+| 4 | `ba46e03` | R15 | CSV export of storeroom stock and site holdings: zero dependencies, UTF-8 BOM, quoting, formula-injection guard. |
+| 5 | this round | D1 | The related-tests hook above, both hooks in v1 format, and this section. |
 
 ## What Kiro did well here
 - Turned loose spoken requirements into a numbered spec we could check work against.

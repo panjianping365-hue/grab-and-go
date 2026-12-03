@@ -11,6 +11,15 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 | Inventory | `src/inventory.js` | atomic checkout / receive / return / count, barcodes, log; storage is pluggable |
 | UI | `public/index.html` | one page, big buttons |
 
+## Hooks (D1)
+| Hook file | Trigger | Matcher | Action |
+|---|---|---|---|
+| `related-tests.json` | `PostFileCreate`, `PostFileSave` | `src/*.js` | `node scripts/related-tests.mjs {{filePath}}` |
+| `test-on-save.json` | `PostFileSave` | `test/*.js`, `server.js` | `npm test` |
+
+- `scripts/related-tests.mjs` reads `import ... from "./x.js"` lines in `src/` to build who-imports-whom, walks it backwards from the changed file, then picks the `test/*.test.js` files that import any module in that set, and runs them with `node --test`. Exit 1 on a failing test, or when a `src/` file has no test at all, so the agent sees it.
+- `test-on-save.json` was in the pre-1.0 `when/then` format, which IDE 1.0 and CLI V3 do not load; it is rewritten in v1. Its old `src/**` pattern moves to the new hook so a src save runs tests once, not twice.
+
 ## CSV export (R15)
 - `src/csv.js`, no Node or browser APIs: `csvCell` quotes when needed, doubles quotes, and prefixes `'` to a value starting with `= + - @` or a tab/CR (formula injection); `toCSV(rows)` joins with CRLF and starts with a UTF-8 BOM; `exportRows(inv, lang)` builds the rows.
 - Spec column: the item's `spec` from `catalog.json`, else its model numbers. Site column: "Storeroom / 仓库" for stock, the site name for site holdings (`bySite`, zero rows already dropped).

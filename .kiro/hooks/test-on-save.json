@@ -1,6 +1,19 @@
 {
-  "name": "Run tests on save",
-  "version": "1",
-  "when": { "type": "fileEdited", "patterns": ["src/**/*.js", "test/**/*.js", "server.js"] },
-  "then": { "type": "askAgent", "prompt": "Run `npm test`. If anything fails, fix the code, not the test, unless the test is wrong." }
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Full suite on test or server save",
+      "description": "Saving a test or server.js runs every test. src/ saves are handled by related-tests.json.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(test/[^/]+\\.js|server\\.js)$",
+      "action": { "type": "command", "command": "npm test" },
+      "timeout": 180
+    },
+    {
+      "name": "Fix the code, not the test",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)test/[^/]+\\.js$",
+      "action": { "type": "agent", "prompt": "A test file changed. If a test fails, fix the code, not the test, unless the test itself is wrong; say which." }
+    }
+  ]
 }
