@@ -11,6 +11,11 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 | Inventory | `src/inventory.js` | atomic checkout / receive / return / count, barcodes, log; storage is pluggable |
 | UI | `public/index.html` | one page, big buttons |
 
+## CSV export (R15)
+- `src/csv.js`, no Node or browser APIs: `csvCell` quotes when needed, doubles quotes, and prefixes `'` to a value starting with `= + - @` or a tab/CR (formula injection); `toCSV(rows)` joins with CRLF and starts with a UTF-8 BOM; `exportRows(inv, lang)` builds the rows.
+- Spec column: the item's `spec` from `catalog.json`, else its model numbers. Site column: "Storeroom / 仓库" for stock, the site name for site holdings (`bySite`, zero rows already dropped).
+- Server: `GET /api/export.csv?lang=zh|en` as an attachment. No-server mode: the page builds the same CSV with the same module and downloads a Blob.
+
 ## Undo (R14)
 - The log stays append-only. `Inventory.undo(who)` looks at the last record only. If it is an `out`, `in`, `return` or `adjust` that has not been undone, it applies the exact reverse (out → add back, in/return → take away, adjust → set back to `before`) and appends `{type:"undo", ref, of, site, lines | item, before, after}`.
 - Because only the latest record can be undone, nothing has touched stock since, so the reverse always lands on the "before" state; the in/return reverse is still checked so stock can never go negative.

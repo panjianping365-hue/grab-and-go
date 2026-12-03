@@ -34,6 +34,11 @@ http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x");
     if (req.method === "GET" && u.pathname === "/api/state") return send(res, 200, app.state());
+    if (req.method === "GET" && u.pathname === "/api/export.csv") {
+      const day = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="grab-and-go-stock-${day}.csv"` });
+      return res.end(app.exportCSV(u.searchParams.get("lang")));
+    }
     if (req.method === "POST" && u.pathname === "/api/scan") return send(res, 200, await app.scan(await body(req)));
     if (req.method === "POST" && app.has(u.pathname)) return send(res, 200, app.post(u.pathname, await body(req)));
     const f = req.method === "GET" && staticFile(u.pathname);

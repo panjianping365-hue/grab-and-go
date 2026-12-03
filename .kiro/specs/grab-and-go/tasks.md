@@ -9,6 +9,12 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Iteration 4: CSV export (R15)
+- [x] `spec` field in `data/catalog.json`
+- [x] `src/csv.js`: cell quoting, formula guard, BOM, rows for storeroom + sites in zh / en
+- [x] `GET /api/export.csv`, Export button (server and no-server mode)
+- [x] Tests: quoting, commas/quotes/newlines, formula guard, BOM, row content after out/return/undo, language
+
 ## Iteration 3: undo the last change (R14)
 - [x] `Inventory.undo` / `undoable`, undo records, `bySite` aware of undo
 - [x] `POST /api/undo`, "Undo last" button

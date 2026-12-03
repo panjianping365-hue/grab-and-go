@@ -5,6 +5,7 @@ import { Inventory } from "./inventory.js";
 import { compare } from "./matcher.js";
 import { intent, spokenItems } from "./say.js";
 import { decodeImage } from "./image.js";
+import { toCSV, exportRows } from "./csv.js";
 import { recognize, demo, visionMode, VisionError } from "./recognize.js";
 
 const clean = x => String(x ?? "").trim().slice(0, 40);
@@ -68,5 +69,7 @@ export function createApp({ seed, store, env = {} }) {
     return state();
   }
 
-  return { inv, state, scan, post, has: p => p === "/api/scan" || p in routes };
+  const exportCSV = lang => toCSV(exportRows(inv, lang === "zh" ? "zh" : "en"));
+
+  return { inv, state, scan, post, exportCSV, has: p => p === "/api/scan" || p in routes };
 }

@@ -1,10 +1,10 @@
 [
-  {"id":"cat5e","name":"Cat5e cable roll","aliases":["五类线","网线","cat5e","cat5"],"unit":"roll"},
-  {"id":"cat6","name":"Cat6 cable roll","aliases":["六类线","cat6"],"unit":"roll"},
-  {"id":"cam","name":"IP camera","aliases":["摄像头","camera"],"unit":"pcs"},
-  {"id":"switch","name":"PoE switch","aliases":["交换机","switch"],"unit":"unit"},
-  {"id":"psu","name":"Power adapter","aliases":["电源","power"],"unit":"pcs"},
-  {"id":"rj45","name":"RJ45 connectors","aliases":["水晶头","rj45"],"unit":"box"},
-  {"id":"nvr","name":"Video recorder (NVR)","aliases":["录像机","硬盘录像机","nvr"],"unit":"unit"},
+  {"id":"cat5e","name":"Cat5e cable roll","aliases":["五类线","网线","cat5e","cat5"],"spec":"UTP 24AWG 305m","unit":"roll"},
+  {"id":"cat6","name":"Cat6 cable roll","aliases":["六类线","cat6"],"spec":"UTP 23AWG 305m","unit":"roll"},
+  {"id":"cam","name":"IP camera","aliases":["摄像头","camera"],"spec":"4MP dome PoE","unit":"pcs"},
+  {"id":"switch","name":"PoE switch","aliases":["交换机","switch"],"spec":"8-port PoE+","unit":"unit"},
+  {"id":"psu","name":"Power adapter","aliases":["电源","power"],"spec":"12V 2A","unit":"pcs"},
+  {"id":"rj45","name":"RJ45 connectors","aliases":["水晶头","rj45"],"spec":"Cat6, 100/box","unit":"box"},
+  {"id":"nvr","name":"Video recorder (NVR)","aliases":["录像机","硬盘录像机","nvr"],"spec":"16-channel","unit":"unit"},
   {"id":"gpu","name":"GPU server GX300","aliases":["算力服务器","服务器","gpu server"],"models":["GX300","GX-300"],"unit":"unit"}
 ]
