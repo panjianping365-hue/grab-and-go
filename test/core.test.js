@@ -132,3 +132,10 @@ test("regression (found by PBT): model digits do not leak into the next count", 
   const c = [{ id: "gx", name: "Gx", aliases: [], models: ["GX300"] }, { id: "sw", name: "Sw", aliases: ["交换机"] }];
   assert.deepEqual(Object.fromEntries(spokenItems("两台gx300 11交换机", c).map(x => [x.item, x.qty])), { gx: 2, sw: 11 });
 });
+test("English number words", () => {
+  const c = [{ id: "gx", name: "Gx", aliases: [], models: ["GX300"] }, { id: "psu", name: "Power adapter", aliases: ["power"] }, { id: "ph", name: "Phone", aliases: [] }];
+  const q = s => Object.fromEntries(spokenItems(s, c).map(x => [x.item, x.qty]));
+  assert.deepEqual(q("going to Harbor Mall, three GX300s"), { gx: 3 });
+  assert.deepEqual(q("restock twelve power adapters"), { psu: 12 });
+  assert.deepEqual(q("take a phone"), { ph: 1 });
+});

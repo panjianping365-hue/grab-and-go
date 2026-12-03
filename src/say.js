@@ -35,8 +35,14 @@ export function intent(text, sites) {
 // Speech often writes "HB 300" or full-width "ＨＢ３００": compare without spaces, NFKC, lower case.
 const norm = s => String(s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
+// English number words -> digits ("three GX300s" -> "3 GX300s"). Whole words only, so "phone" stays "phone".
+const EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+const EN_RE = new RegExp(`\\b(${EN.join("|")})\\b`, "gi");
+export const enNums = s => String(s || "").replace(EN_RE, w => String(EN.indexOf(w.toLowerCase())));
+
 export function spokenItems(text, catalog) {
-  const t = norm(text);
+  const t = norm(enNums(text));
   const hits = [];
   for (const c of catalog)
     for (const a of [c.name, ...(c.aliases || []), ...(c.models || [])]) {
