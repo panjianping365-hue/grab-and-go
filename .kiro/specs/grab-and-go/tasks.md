@@ -9,6 +9,11 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Fix: undo button froze the page (R14)
+- [x] Reproduced with real clicks in headless Chrome: a native `confirm()` dialog opened and blocked the page
+- [x] In-page confirm (Confirm undo / Cancel) instead of `window.confirm()`
+- [x] End-to-end test: click "Check" → "Confirm take out" → "Undo last" → "Confirm undo", stock back, undo record logged, no native dialog
+
 ## Iteration 6: no demo result on the live service (R16)
 - [x] `app.scan`: demo fallback only when `visionMode(env)` is `demo` (and `DEMO` is not `0`)
 - [x] Tests: with a key, "going to Sunny Estate" returns no items; without a key it still returns the demo

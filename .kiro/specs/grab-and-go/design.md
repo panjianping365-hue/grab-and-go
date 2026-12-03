@@ -30,6 +30,8 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 - Because only the latest record can be undone, nothing has touched stock since, so the reverse always lands on the "before" state; the in/return reverse is still checked so stock can never go negative.
 - `undoable()` tells the UI what the next undo would reverse; `bySite()` and log replay treat `undo` as the reverse of `of`.
 - HTTP / app route: `POST /api/undo`. UI: an "Undo last" button on the stock card, naming what it reverses.
+- The confirmation is in the page, not `window.confirm()`: the first tap turns the button into "Confirm undo" / "Cancel". A native dialog blocks the page until it is answered, and embedded or automated browsers either hide it (the page looks frozen) or auto-dismiss it (`confirm()` returns false, so no request is sent). Both happened on the live site.
+- End-to-end test `test/e2e-undo.test.js`: starts the real server, drives headless Chrome with real mouse clicks from the sentence to the undo, and fails if any native dialog opens. It skips (with the reason) where Chrome or `WebSocket` is not available.
 
 ## Demo result (R16)
 - `demo()` returns a fixed set of items. `app.scan` uses it only when nothing was said, scanned or photographed **and** `visionMode(env)` is `demo` (no key) and `DEMO` is not `0`. The live service has a key, so it never shows canned items; an empty preview shows "Nothing seen. Say the counts."
