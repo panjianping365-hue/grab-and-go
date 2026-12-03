@@ -9,6 +9,12 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## No native dialogs anywhere (R17)
+- [x] Search the front end for `alert(`, `confirm(`, `prompt(`: two left (reset `confirm`, count `prompt`)
+- [x] Reset: in-page Confirm reset / Cancel
+- [x] Count: in-tile number field with Confirm / Cancel; bad values refused in the page, stock unchanged
+- [x] End-to-end: reset and count paths (bad value, cancel, good value) with real clicks and typing; no native dialog at any step
+
 ## Fix: undo button froze the page (R14)
 - [x] Reproduced with real clicks in headless Chrome: a native `confirm()` dialog opened and blocked the page
 - [x] In-page confirm (Confirm undo / Cancel) instead of `window.confirm()`

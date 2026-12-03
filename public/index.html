@@ -36,7 +36,7 @@ img,video{max-width:100%;max-height:260px;border-radius:18px;display:block;margi
 h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .tile{background:var(--bg);border-radius:18px;padding:14px;cursor:pointer;border:1px solid transparent}
-.tile:hover{border-color:var(--ac2)}.tile .n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile:hover{border-color:var(--ac2)}.tile.editing{border-color:var(--ac);background:var(--card);cursor:default}.tile .n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tile .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile:last-child:nth-child(odd){grid-column:span 2}.tile.low{background:var(--rd2)}.tile.low .n{color:var(--rd)}
 .meter{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ac)}.tile.low .meter i{background:var(--rd)}
@@ -72,7 +72,7 @@ log:"记录",set:"设置(货品、工地)",item:"新货品:名称,单位,别名�
 none:"没认出东西,说一下数量吧。",noVoice:"这里不能语音,请打字。",listen:"在听…",lang:"EN",who:"人",
 snap:"拍下",close:"关",pick:"或选一张照片",camDeny:"摄像头被拦了:点地址栏的锁,允许摄像头。",camNo:"打不开摄像头。",useFile:"可以选照片。",
 micDeny:"麦克风被拦了:点地址栏的锁,允许麦克风。",micNet:"语音要联网(Chrome 用谷歌服务),请打字。",
-scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据",save:"保存",vUnavail:"识别服务暂时不可用,请重试",vLimit:"今天的拍照识别次数用完了",vKept:"照片和你填的内容都还在。",vNone:"照片里没认出货。说一下数量,或换个角度再拍。",retry:"重试",noPhoto:"不用照片,继续",undo:"撤销上一笔",undoTag:"撤销",undoYes:"确认撤销",cancel:"取消",adj:"盘点",export:"导出 CSV",undone:"已撤销,库存已恢复。",keyHelp:"拍照识别:填你自己的 Gemini 密钥(只存在这台设备上)。不填就用演示结果。"},
+scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据",save:"保存",vUnavail:"识别服务暂时不可用,请重试",vLimit:"今天的拍照识别次数用完了",vKept:"照片和你填的内容都还在。",vNone:"照片里没认出货。说一下数量,或换个角度再拍。",retry:"重试",noPhoto:"不用照片,继续",undo:"撤销上一笔",undoTag:"撤销",undoYes:"确认撤销",cancel:"取消",resetYes:"确认重置",resetWarn:"库存、记录、条码都回到初始演示数据。",adjYes:"确认",badCount:"请填 0 到 99999 的整数,库存没改。",adj:"盘点",export:"导出 CSV",undone:"已撤销,库存已恢复。",keyHelp:"拍照识别:填你自己的 Gemini 密钥(只存在这台设备上)。不填就用演示结果。"},
 en:{photo:"Snap",photoS:"Photo or barcode",mic:"Say it",micS:"Where to, what to take",say:"e.g. going to Sunny Estate / restock / Sunny Estate return",go:"Check",tag:"Snap it. Say it. Stock moves.",looking:"Looking…",
 out:"OUT →",in:"IN",return:"RETURN ←",which:"Which site? Say it.",unsure:"Not sure. Tap one:",howmany:"Can't count. Type it:",
 plan:"Plan",short:"short",extra:"extra",ok:"✓",confirm:"✅ Confirm",c_out:"✅ Confirm take out",c_in:"✅ Confirm stock in",c_return:"✅ Confirm return",done:"Done. Stock updated.",stock:"Stock",low:"running low",count:"Set count",
@@ -80,7 +80,7 @@ log:"History",set:"Setup (items, sites)",item:"New item: name, unit, other names
 none:"Nothing seen. Say the counts.",noVoice:"No voice here. Type it.",listen:"Listening…",lang:"中文",who:"by",
 snap:"Snap",close:"Close",pick:"or pick a photo",camDeny:"Camera blocked: click the lock in the address bar, allow camera.",camNo:"Can't open the camera.",useFile:"Pick a photo instead.",
 micDeny:"Mic blocked: click the lock in the address bar, allow microphone.",micNet:"Voice needs the internet. Type it.",
-scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",vUnavail:"Recognition is temporarily unavailable, please retry",vLimit:"Today's photo limit is used up",vKept:"Your photo and what you typed are kept.",vNone:"Nothing recognized in the photo. Say the counts, or try another angle.",retry:"Retry",noPhoto:"Continue without photo",undo:"Undo last",undoTag:"Undone",undoYes:"Confirm undo",cancel:"Cancel",adj:"Count",export:"Export CSV",undone:"Undone. Stock is back.",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
+scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",vUnavail:"Recognition is temporarily unavailable, please retry",vLimit:"Today's photo limit is used up",vKept:"Your photo and what you typed are kept.",vNone:"Nothing recognized in the photo. Say the counts, or try another angle.",retry:"Retry",noPhoto:"Continue without photo",undo:"Undo last",undoTag:"Undone",undoYes:"Confirm undo",cancel:"Cancel",resetYes:"Confirm reset",resetWarn:"Stock, history and barcodes go back to the demo start.",adjYes:"Confirm",badCount:"Enter a whole number from 0 to 99999. Stock not changed.",adj:"Count",export:"Export CSV",undone:"Undone. Stock is back.",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
 let L=localStorage.lang||(navigator.language.startsWith("zh")?"zh":"en"),S,R=null,img="";
 const t=k=>T[L][k],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const SN=s=>!s?"":L==="zh"&&s.aliases?.[0]?s.aliases[0]:s.name;
@@ -176,7 +176,11 @@ window.confirmIt=async()=>{S=await api("/api/confirm",{dir:R.dir,site:R.site,not
 function draw(){labels();drawOut();
  $("stock").innerHTML=`<h2>${t("stock")}</h2><div class=tiles>`+S.catalog.map(c=>{const low=S.low.includes(c.id),n=S.stock[c.id]??0,m=S.min[c.id];
   const pct=m?Math.min(100,n/(m*3)*100):100;
-  return `<div class="tile${low?" low":""}" title="${t("count")}" onclick="adj('${c.id}')"><div class=nm>${esc(C(c.id).name)}</div>
+  if(adjAsk===c.id)return `<div class="tile editing" data-item="${c.id}"><div class=nm>${esc(C(c.id).name)} · ${t("count")}</div>
+  <input id=adjIn type=text inputmode=numeric autocomplete=off value="${n}" style="margin:8px 0" onkeydown="if(event.key==='Enter')adjSave();if(event.key==='Escape')adjCancel()">
+  ${adjErr?`<div class=mu id=adjErr style="color:var(--rd)">${esc(adjErr)}</div>`:""}
+  <div><button class=mini id=adjYes onclick="event.stopPropagation();adjSave()">${t("adjYes")}</button> <button class="sec mini" id=adjNo onclick="event.stopPropagation();adjCancel()">${t("cancel")}</button></div></div>`;
+  return `<div class="tile${low?" low":""}" data-item="${c.id}" title="${t("count")}" onclick="adj('${c.id}')"><div class=nm>${esc(C(c.id).name)}</div>
   <div><span class=n>${n}</span> <span class=mu>${esc(C(c.id).unit)}</span></div>${low?`<div class=mu style="color:var(--rd)">${t("low")}</div>`:""}
   <div class=meter><i style="width:${pct}%"></i></div></div>`}).join("")+`</div>`;
  const nm=id=>esc(C(id).name),sn=id=>esc(SN(S.sites.find(s=>s.id===id)));
@@ -197,9 +201,18 @@ function draw(){labels();drawOut();
   +`<input id=ni placeholder="${t("item")}"><button class="sec mini" onclick="addItem()">${t("add")}</button>
   <input id=ns placeholder="${t("site")}"><button class="sec mini" onclick="addSite()">${t("add")}</button>
   ${LOCAL?`<p class=mu>${t("keyHelp")} ${S.vision==="live"?"✅":""}</p><input id=gk type=password autocomplete=off placeholder="Gemini API key"><button class="sec mini" onclick="saveKey()">${t("save")}</button>`:""}
-  <p><button class="sec mini" onclick="resetAll()">↺ ${t("reset")}</button></p>`}
-window.resetAll=async()=>{if(!confirm(t("reset")+"?"))return;S=await api("/api/reset",{});R=null;codes=[];toast(t("done"));draw()};
-window.adj=async id=>{const v=prompt(t("count")+" — "+C(id).name,S.stock[id]);if(v===null||v==="")return;S=await api("/api/adjust",{item:id,count:+v,reason:"count"});toast(t("done"));draw()};
+  ${resetAsk
+   ?`<div class=vbox id=resetBox><b>↺ ${t("reset")}?</b><br><span class=mu>${t("resetWarn")}</span><p><button class=mini id=resetYes onclick="resetAll()">${t("resetYes")}</button> <button class="sec mini" id=resetNo onclick="resetAsk=false;draw()">${t("cancel")}</button></p></div>`
+   :`<p><button class="sec mini" id=resetBtn onclick="resetAsk=true;draw()">↺ ${t("reset")}</button></p>`}`}
+// R17: no native dialogs. Reset asks in the page; a count is typed into the tile.
+var resetAsk=false,adjAsk=null,adjErr="";
+window.resetAll=async()=>{if(!resetAsk)return;resetAsk=false;
+ try{S=await api("/api/reset",{});R=null;codes=[];undoAsk=null;adjAsk=null;toast(t("done"))}finally{draw()}};
+window.adj=id=>{if(adjAsk===id)return;adjAsk=id;adjErr="";draw();const f=$("adjIn");if(f){f.focus();f.select()}};
+window.adjCancel=()=>{adjAsk=null;adjErr="";draw()};
+window.adjSave=async()=>{const id=adjAsk,raw=($("adjIn")?.value||"").trim();
+ if(!/^\d{1,5}$/.test(raw)){adjErr=t("badCount");draw();const f=$("adjIn");if(f){f.value=raw;f.focus()}return} // refused in the page: nothing is sent
+ try{S=await api("/api/adjust",{item:id,count:+raw,reason:"count",who:localStorage.who});adjAsk=null;adjErr="";toast(t("done"))}finally{draw()}};
 window.addItem=async()=>{const [name,unit,...al]=$("ni").value.split(/[,，]/).map(s=>s.trim());
  S=await api("/api/item",{id:"i"+Date.now().toString(36),name,unit,aliases:[name,...al]});toast(t("done"));draw()};
 window.addSite=async()=>{const [head,list=""]=$("ns").value.split(/[;；]/);const [name,...al]=head.split(/[,，]/).map(s=>s.trim());

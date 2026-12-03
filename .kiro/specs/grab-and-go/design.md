@@ -33,6 +33,13 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 - The confirmation is in the page, not `window.confirm()`: the first tap turns the button into "Confirm undo" / "Cancel". A native dialog blocks the page until it is answered, and embedded or automated browsers either hide it (the page looks frozen) or auto-dismiss it (`confirm()` returns false, so no request is sent). Both happened on the live site.
 - End-to-end test `test/e2e-undo.test.js`: starts the real server, drives headless Chrome with real mouse clicks from the sentence to the undo, and fails if any native dialog opens. It skips (with the reason) where Chrome or `WebSocket` is not available.
 
+## No native dialogs (R17)
+- A native dialog blocks the page until answered; embedded and automated browsers hide or auto-dismiss it (this froze Undo on the live site, see R14). So all three confirmations are in-page state + one re-render:
+  - Undo: `undoAsk` (the ref being undone) → "Confirm undo / Cancel".
+  - Reset: `resetAsk` → "Confirm reset / Cancel" in Setup.
+  - Count: `adjAsk` (item id) → the tile turns into a number field with Confirm / Cancel; Enter confirms, Esc cancels. The page checks the value (whole number 0–99999) before calling `/api/adjust`; a bad value shows a message in the tile and sends nothing. The server checks again.
+- `test/e2e-undo.test.js` (now covering undo, reset and count) records every `Page.javascriptDialogOpening` and fails if there is one at any step.
+
 ## Demo result (R16)
 - `demo()` returns a fixed set of items. `app.scan` uses it only when nothing was said, scanned or photographed **and** `visionMode(env)` is `demo` (no key) and `DEMO` is not `0`. The live service has a key, so it never shows canned items; an empty preview shows "Nothing seen. Say the counts."
 

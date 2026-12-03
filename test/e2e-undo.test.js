@@ -20,10 +20,10 @@ const freePort = () => new Promise(ok => { const s = net.createServer().listen(0
 async function until(fn, ms, what) {
   const t = Date.now();
   while (Date.now() - t < ms) { const v = await fn(); if (v) return v; await sleep(150); }
-  throw new Error("timed out waiting for " + what);
+  throw new Error("timed out waiting for " + what + (globalThis.__dialogs?.length ? " -- native dialogs opened: " + globalThis.__dialogs.join("; ") : ""));
 }
 
-test("undo: click Check → Confirm take out → Undo last → Confirm undo; stock comes back, no native dialog", { skip, timeout: 60000 }, async (t) => {
+test("no native dialogs: undo, count (bad value, cancel, good value) and reset, all by real clicks and typing", { skip, timeout: 60000 }, async (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gg-e2e-"));
   const [appPort, cdpPort] = [await freePort(), await freePort()];
   const server = spawn(process.execPath, ["server.js"], { cwd: ROOT, env: { ...process.env, PORT: String(appPort), HOST: "127.0.0.1", STATE_FILE: path.join(tmp, "state.json"), VISION_API_KEY: "" }, stdio: "ignore" });
@@ -44,7 +44,7 @@ test("undo: click Check → Confirm take out → Undo last → Confirm undo; sto
   ws = new WebSocket(wsUrl);
   await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
 
-  let id = 0; const pending = new Map(); const dialogs = [], errors = [];
+  let id = 0; const pending = new Map(); const dialogs = [], errors = []; globalThis.__dialogs = dialogs;
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.no(new Error(m.error.message)) : p.ok(m.result); return; }
@@ -90,6 +90,51 @@ test("undo: click Check → Confirm take out → Undo last → Confirm undo; sto
   assert.deepEqual(s.log.slice(0, 2).map(r => r.type + (r.of ? ":" + r.of : "")), ["undo:out", "out"], "undo is logged, the original stays");
   assert.equal(s.undoable, null, "nothing left to undo");
   assert.equal(await js(`!!document.getElementById("undoBtn")||!!document.getElementById("undoBox")`), false, "the undo button is gone");
-  assert.deepEqual(dialogs, [], "no native dialog may open");
+  assert.deepEqual(dialogs, [], "no native dialog during undo");
+
+  // ---- Count (R17): typed into the tile; bad values are refused in the page and change nothing.
+  const typeInto = async (selector, text) => {
+    await click(selector, "");
+    await js(`document.querySelector(${JSON.stringify(selector)}).select(); 1`);
+    await cdp("Input.insertText", { text });
+  };
+  const logLen = async () => (await stock()).log.length;
+  const before = { cam: (await stock()).stock.cam, log: await logLen() };
+  await click(".tile", "IP camera");
+  await until(() => js(`!!document.getElementById("adjIn")`), 5000, "count field");
+  for (const bad of ["2.5", "-3", "abc", "100000"]) {
+    await typeInto("#adjIn", bad);
+    await click("#adjYes", "Confirm");
+    await until(() => js(`!!document.getElementById("adjErr")`), 5000, `refusal of "${bad}"`);
+    assert.equal((await stock()).stock.cam, before.cam, `"${bad}" must not change stock`);
+    assert.equal(await logLen(), before.log, `"${bad}" must not be logged`);
+  }
+  await click("#adjNo", "Cancel");
+  await until(() => js(`!document.getElementById("adjIn")`), 5000, "count field to close on Cancel");
+  assert.equal((await stock()).stock.cam, before.cam, "Cancel changes nothing");
+  assert.equal(await tileCount("IP camera"), before.cam);
+
+  await click(".tile", "IP camera");
+  await until(() => js(`!!document.getElementById("adjIn")`), 5000, "count field again");
+  await typeInto("#adjIn", "37");
+  for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await until(async () => (await stock()).stock.cam === 37, 8000, "count of 37 to land");
+  assert.equal(await until(async () => (await tileCount("IP camera")) === 37 && 37, 5000, "tile to show 37"), 37);
+  const adjRec = (await stock()).log[0];
+  assert.deepEqual([adjRec.type, adjRec.item, adjRec.before, adjRec.after], ["adjust", "cam", before.cam, 37]);
+  assert.deepEqual(dialogs, [], "no native dialog during the count");
+
+  // ---- Reset (R17): asks in the page; Cancel changes nothing, Confirm restores the demo start.
+  await click("details summary", "Setup");
+  await click("#resetBtn", "Reset demo data");
+  await click("#resetNo", "Cancel");
+  await until(() => js(`!!document.getElementById("resetBtn")`), 5000, "reset button back after Cancel");
+  assert.equal((await stock()).stock.cam, 37, "Cancel keeps the counted stock");
+  await click("#resetBtn", "Reset demo data");
+  await click("#resetYes", "Confirm reset");
+  await until(async () => { const x = await stock(); return x.stock.cam === start && x.log.length === 0; }, 8000, "reset to the demo start");
+  assert.equal(await until(async () => (await tileCount("IP camera")) === start && start, 5000, "tile after reset"), start);
+
+  assert.deepEqual(dialogs, [], "no native dialog may open at any step");
   assert.deepEqual(errors, [], "no JavaScript errors");
 });
