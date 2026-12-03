@@ -15,7 +15,7 @@ export function createApp({ seed, store, env = {} }) {
   const limit = +env.DAILY_AI_LIMIT || 100;
 
   const state = () => ({ vision: visionMode(env), catalog: inv.catalog, sites: inv.sites, stock: inv.stock, min: inv.min,
-    low: inv.low(), bySite: inv.bySite(), log: inv.log.slice(-200).reverse() });
+    low: inv.low(), bySite: inv.bySite(), undoable: inv.undoable(), log: inv.log.slice(-200).reverse() });
 
   async function scan({ image, say, codes } = {}) {
     const it = intent(say, inv.sites);
@@ -57,6 +57,7 @@ export function createApp({ seed, store, env = {} }) {
     "/api/item": b => inv.addItem(b),
     "/api/site": b => inv.saveSite(b),
     "/api/barcode": b => inv.bindCode(b.item, b.code),
+    "/api/undo": b => inv.undo(clean(b.who) || "worker"),
     "/api/reset": () => { if (env.ALLOW_RESET === "0") throw new Error("reset is off"); inv.reset(seed()); },
   };
 

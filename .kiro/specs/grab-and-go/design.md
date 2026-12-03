@@ -11,6 +11,12 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 | Inventory | `src/inventory.js` | atomic checkout / receive / return / count, barcodes, log; storage is pluggable |
 | UI | `public/index.html` | one page, big buttons |
 
+## Undo (R14)
+- The log stays append-only. `Inventory.undo(who)` looks at the last record only. If it is an `out`, `in`, `return` or `adjust` that has not been undone, it applies the exact reverse (out → add back, in/return → take away, adjust → set back to `before`) and appends `{type:"undo", ref, of, site, lines | item, before, after}`.
+- Because only the latest record can be undone, nothing has touched stock since, so the reverse always lands on the "before" state; the in/return reverse is still checked so stock can never go negative.
+- `undoable()` tells the UI what the next undo would reverse; `bySite()` and log replay treat `undo` as the reverse of `of`.
+- HTTP / app route: `POST /api/undo`. UI: an "Undo last" button on the stock card, naming what it reverses.
+
 ## Recognition failures (R13)
 - `recognize` throws a `VisionError` with `kind`: `network`, `timeout`, `rate_limit` (429), `server` (5xx and other HTTP errors), `bad_reply` (no JSON).
 - `app.scan` catches it and never fails the whole preview: it returns the spoken/scanned items, the material-list lines, and `vision: { status, kind? }` where status is `ok`, `none` (read, nothing found), `unavailable` (the call failed) or `limit` (our own daily photo cap). No photo means no `vision` field.

@@ -32,13 +32,45 @@ test(`P1-P3: stock never negative, failed ops change nothing, stock = start + lo
       }
       for (const i of items) assert.ok(inv.stock[i] >= 0 && Number.isInteger(inv.stock[i]), "stock is a whole number >= 0");
     }
-    // Replaying the log from the start must give the same stock.
-    const replay = { ...seed().stock };
-    for (const r of inv.log) {
-      if (r.type === "adjust") replay[r.item] = r.after;
-      else for (const l of r.lines) replay[l.item] += r.type === "out" ? -l.qty : l.qty;
+    assert.deepEqual(replay(inv.log), inv.stock, "the log explains every unit of stock");
+  }
+});
+
+// Replaying the log from the start must give the same stock. An undo is the reverse of what it undid.
+function replay(log) {
+  const s = { ...seed().stock };
+  for (const r of log) {
+    if (r.type === "adjust" || (r.type === "undo" && r.of === "adjust")) { s[r.item] = r.after; continue; }
+    const kind = r.type === "undo" ? r.of : r.type, sign = (kind === "out" ? -1 : 1) * (r.type === "undo" ? -1 : 1);
+    for (const l of r.lines) s[l.item] += sign * l.qty;
+  }
+  return s;
+}
+
+test(`P5: undo after any successful change returns stock and site totals to just before it (seed ${SEED})`, () => {
+  for (let run = 0; run < 200; run++) {
+    const inv = new Inventory(seed(), null);
+    for (let step = 0; step < 40; step++) {
+      const before = JSON.stringify({ stock: inv.stock, bySite: inv.bySite() });
+      const op = pick(["out", "in", "back", "adjust"]);
+      try {
+        if (op === "out") inv.checkout(R() < 0.5 ? "s" : null, randomLines());
+        else if (op === "in") inv.receive(randomLines());
+        else if (op === "back") inv.giveBack("s", randomLines());
+        else inv.adjust(pick(items), int(0, 30));
+      } catch { continue; } // failed op: nothing to undo (P2 covers it)
+      if (R() < 0.5) continue; // keep some changes so later undos happen on varied states
+      const logLen = inv.log.length;
+      inv.undo();
+      assert.equal(JSON.stringify({ stock: inv.stock, bySite: inv.bySite() }), before, `undo of ${op} restores the state before it`);
+      assert.equal(inv.log.length, logLen + 1, "undo is logged as its own record");
+      assert.equal(inv.log.at(-1).type, "undo");
+      const after = JSON.stringify(inv.stock);
+      assert.throws(() => inv.undo(), /nothing to undo/, "only the latest change, once");
+      assert.equal(JSON.stringify(inv.stock), after, "a refused undo changes nothing");
+      assert.equal(inv.log.length, logLen + 1);
     }
-    assert.deepEqual(replay, inv.stock, "the log explains every unit of stock");
+    assert.deepEqual(replay(inv.log), inv.stock, "the log, undos included, explains every unit of stock");
   }
 });
 

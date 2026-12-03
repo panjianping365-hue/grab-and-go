@@ -104,11 +104,38 @@ export class Inventory {
     return { seen: Object.entries(out).map(([item, qty]) => ({ item, qty, confidence: 1 })), unknown };
   }
   low() { return this.catalog.filter(c => this.min[c.id] != null && (this.stock[c.id] || 0) <= this.min[c.id]).map(c => c.id); }
-  // How much each site has taken so far.
+  // How much each site has taken so far. An undo counts as the reverse of the record it undid.
   bySite() {
     const out = {};
-    for (const r of this.log) if (r.type === "out" || r.type === "return")
-      for (const l of r.lines) { out[r.site] ??= {}; out[r.site][l.item] = (out[r.site][l.item] || 0) + (r.type === "out" ? l.qty : -l.qty); }
+    for (const r of this.log) {
+      const kind = r.type === "undo" ? r.of : r.type;
+      if (kind !== "out" && kind !== "return") continue;
+      const sign = (kind === "out" ? 1 : -1) * (r.type === "undo" ? -1 : 1);
+      for (const l of r.lines) { out[r.site] ??= {}; out[r.site][l.item] = (out[r.site][l.item] || 0) + sign * l.qty; }
+    }
+    // Items that net to zero (taken then undone or returned) are dropped, and so are sites left empty.
+    for (const s of Object.keys(out)) {
+      for (const i of Object.keys(out[s])) if (out[s][i] === 0) delete out[s][i];
+      if (!Object.keys(out[s]).length) delete out[s];
+    }
     return out;
+  }
+
+  // R14: only the latest stock change can be undone, once. Returns that record, or null.
+  undoable() {
+    const i = this.log.length - 1, r = this.log[i];
+    return r && ["out", "in", "return", "adjust"].includes(r.type) ? { ...r, ref: i } : null;
+  }
+  undo(who = "worker") {
+    const r = this.undoable();
+    if (!r) throw new Error("nothing to undo");
+    if (r.type === "adjust") {
+      this.stock[r.item] = r.before;
+      return this._rec({ type: "undo", ref: r.ref, of: "adjust", who: clean(who, 40) || "worker", item: r.item, before: r.after, after: r.before });
+    }
+    const sign = r.type === "out" ? 1 : -1; // out: put back; in / return: take away again
+    for (const l of r.lines) if ((this.stock[l.item] || 0) + sign * l.qty < 0) throw new Error("cannot undo: not enough stock of " + l.item);
+    for (const l of r.lines) this.stock[l.item] = (this.stock[l.item] || 0) + sign * l.qty;
+    return this._rec({ type: "undo", ref: r.ref, of: r.type, who: clean(who, 40) || "worker", site: r.site ?? null, lines: r.lines.map(l => ({ ...l })) });
   }
 }

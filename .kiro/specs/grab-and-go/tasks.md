@@ -9,6 +9,11 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Iteration 3: undo the last change (R14)
+- [x] `Inventory.undo` / `undoable`, undo records, `bySite` aware of undo
+- [x] `POST /api/undo`, "Undo last" button
+- [x] Property test P5: after any successful change, undo returns stock and site totals to the state before it; a second undo is refused and changes nothing. P3 replay includes undo records.
+
 ## Iteration 2: recognition failures in plain words (R13)
 - [x] `VisionError` with kinds from fetch errors, timeouts, HTTP status and bad replies
 - [x] `app.scan` returns items + material list + `vision.status` instead of failing

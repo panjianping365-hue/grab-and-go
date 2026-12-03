@@ -139,3 +139,17 @@ test("English number words", () => {
   assert.deepEqual(q("restock twelve power adapters"), { psu: 12 });
   assert.deepEqual(q("take a phone"), { ph: 1 });
 });
+test("undo: last change only, logged, original kept", () => {
+  const i = new Inventory(seed(), null);
+  assert.equal(i.undoable(), null);
+  assert.throws(() => i.undo(), /nothing to undo/);
+  i.checkout("p", [{ item: "cam", qty: 2 }]);
+  assert.equal(i.undoable().type, "out");
+  const u = i.undo("Lao Pan");
+  assert.equal(i.stock.cam, 5);
+  assert.deepEqual([u.type, u.of, u.ref, u.who], ["undo", "out", 0, "Lao Pan"]);
+  assert.equal(i.log[0].type, "out", "the original record stays");
+  assert.equal(i.bySite().p, undefined, "site total back to nothing");
+  i.adjust("cam", 9); i.undo();
+  assert.equal(i.stock.cam, 5);
+});
