@@ -5,6 +5,10 @@
 - [x] Material list check (R7)
 - [x] One-screen UI, Chinese/English (R1)
 - [x] Reusable modules + `/api/scan`, `/api/confirm` (R10)
-- [ ] Try with a real photo and API key
-- [ ] Deploy to a public URL
+- [x] Try with a real photo and API key
+- [x] Deploy to a public URL
 - [ ] Demo video, English write-up
+
+## Iteration 1: auto-deploy (R12)
+- [x] `render.yaml`: `autoDeployTrigger: commit` + `autoDeploy: true`
+- [ ] Render GitHub App installed on the repo (owner action), then a push deploys by itself

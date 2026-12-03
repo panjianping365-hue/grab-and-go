@@ -3,9 +3,14 @@ services:
     name: grab-and-go
     runtime: node
     plan: free
+    branch: main
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/state
+    # Deploy on every push to main (R12). autoDeployTrigger is the current field;
+    # autoDeploy is its older name. Render uses autoDeployTrigger when both are set.
+    autoDeployTrigger: commit
+    autoDeploy: true
     envVars:
       - key: HOST
         value: 0.0.0.0

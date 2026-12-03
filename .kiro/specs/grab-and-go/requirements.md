@@ -13,3 +13,4 @@ Goal: the simplest stock in/out a non-technical worker can use with no training 
 **R9.** Every change shall be logged with time, person, site and lines; a stock count keeps before/after.
 **R10.** The core shall be plain modules plus a two-call HTTP API so other systems can reuse it.
 **R11.** No keys or company data in the repo; demo data is synthetic.
+**R12.** Every push to `main` shall deploy the live demo automatically; the deploy setting lives in `render.yaml`, not only in the Render dashboard.
