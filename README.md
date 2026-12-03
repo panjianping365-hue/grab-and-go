@@ -21,7 +21,7 @@ Unsure photo items (Cat5e vs Cat6) show 2-3 choices. Counts it can't see are lef
 ```
 npm start                          # http://127.0.0.1:3000 (voice, typing, barcodes work; photos use a demo result)
 VISION_API_KEY=... npm start       # real photo counting via Gemini (gemini-3.5-flash-lite by default)
-npm test                           # 47 tests: unit, failure-branch and property-based (all passing)
+npm test                           # 50 tests: unit, failure-branch, property-based and one browser end-to-end (all passing)
 ```
 No dependencies. Demo data in `data/` is synthetic.
 

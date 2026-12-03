@@ -19,7 +19,7 @@ These rules shaped real decisions, for example: unreadable counts come back as `
 
 ## Hooks
 Both hooks use the Kiro v1 hook format (`version: "v1"`, PascalCase triggers).
-- `.kiro/hooks/related-tests.json` — `PostFileCreate` and `PostFileSave` on `src/*.js` run `node scripts/related-tests.mjs {{filePath}}`. The script reads the `import` lines in `src/`, walks back from the changed file to every module that depends on it, and runs only the test files that import one of them. Saving `src/csv.js` runs 19 tests in 2 files instead of the whole suite; a new `src/` file that no test imports fails the hook with "No test depends on … Add one", so a module can't land without a test.
+- `.kiro/hooks/related-tests.json` — `PostFileCreate` and `PostFileSave` on `src/*.js` run `node scripts/related-tests.mjs {{filePath}}`. The script reads the `import` lines in `src/`, walks back from the changed file to every module that depends on it, and runs only the test files that import one of them. Saving `src/csv.js` runs 21 tests in 2 files instead of the whole suite; a new `src/` file that no test imports fails the hook with "No test depends on … Add one", so a module can't land without a test.
 - `.kiro/hooks/test-on-save.json` — `PostFileSave` on `test/*.js` or `server.js` runs `npm test`, plus an agent prompt: fix the code, not the test. This file started in the pre-1.0 `when/then` format, which current Kiro does not load; iteration 5 rewrote it in v1 and moved `src/` to the related-tests hook so a save runs tests once.
 
 ## Property-based testing
@@ -52,8 +52,15 @@ Five rounds after the hackathon build, as an example (`git log --oneline` shows 
 | 4 | `ba46e03` | R15 | CSV export of storeroom stock and site holdings: zero dependencies, UTF-8 BOM, quoting, formula-injection guard. |
 | 5 | `644c60e` | D1 | The related-tests hook above, both hooks in v1 format, and this section. |
 
+Two more after the five, same loop:
+
+| Commit | Requirement | What changed |
+|---|---|---|
+| `5299f38` | R16 | The live service never returns the canned demo items; a sentence with no items comes back empty and asks for counts. |
+| `df269ef` | R14 fix | Undo froze the page on the live site. P5 passed because the backend was right; a real-click run in headless Chrome showed the cause: `window.confirm()` opened a native dialog that embedded browsers hide or auto-dismiss. The confirm is now in the page, and a browser end-to-end test clicks the whole path and fails on any native dialog. Lesson kept: a property test proves the logic, not the button. |
+
 ## Tests today
-`npm test` runs **47 tests, all passing** (counted from the run, not by hand): `core` 21, `vision-failure` 14, `csv` 5, `related-tests` 4, `property` 3. The three property tests cover P1–P3 together, P4 and P5, each over hundreds of random runs.
+`npm test` runs **50 tests, all passing** (counted from the run, not by hand): `core` 21, `vision-failure` 16, `csv` 5, `related-tests` 4, `property` 3, `e2e-undo` 1. The three property tests cover P1–P3 together, P4 and P5, each over hundreds of random runs. `e2e-undo` drives headless Chrome with real mouse clicks from the sentence to the undo and fails if a native dialog opens; it skips where Chrome is not installed.
 
 ## What Kiro did well here
 - Turned loose spoken requirements into a numbered spec we could check work against.
