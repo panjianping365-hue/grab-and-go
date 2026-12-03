@@ -1,0 +1,59 @@
+// The whole app behind two calls, the same on the server and in the browser:
+//   scan({image?, say?, codes?})  -> preview: direction, site, items. Changes nothing.
+//   post(path, body)              -> confirm / adjust / setup. Returns the new state.
+import { Inventory } from "./inventory.js";
+import { compare } from "./matcher.js";
+import { intent, spokenItems } from "./say.js";
+import { decodeImage } from "./image.js";
+import { recognize, demo, visionMode } from "./recognize.js";
+
+const clean = x => String(x ?? "").trim().slice(0, 40);
+
+export function createApp({ seed, store, env = {} }) {
+  const inv = new Inventory(seed(), store);
+  const ai = { n: 0, day: new Date().toDateString() };
+  const limit = +env.DAILY_AI_LIMIT || 100;
+
+  const state = () => ({ vision: visionMode(env), catalog: inv.catalog, sites: inv.sites, stock: inv.stock, min: inv.min,
+    low: inv.low(), bySite: inv.bySite(), log: inv.log.slice(-200).reverse() });
+
+  async function scan({ image, say, codes } = {}) {
+    const it = intent(say, inv.sites);
+    const scanned = inv.fromCodes(Array.isArray(codes) ? codes : []);
+    let seen = spokenItems(say, inv.catalog);
+    const said = new Set(seen.map(x => x.item)); // what the worker said beats scans and photos
+    seen = [...seen, ...scanned.seen.filter(x => !said.has(x.item))];
+    if (image) {
+      const img = decodeImage(image);
+      const today = new Date().toDateString();
+      if (ai.day !== today) Object.assign(ai, { n: 0, day: today });
+      if (++ai.n > limit) throw Object.assign(new Error("daily photo limit reached"), { code: 429 });
+      const have = new Set(seen.map(x => x.item));
+      seen = [...seen, ...(await recognize(image, img.mime, inv.catalog, env)).filter(x => !have.has(x.item))];
+    } else if (!seen.length && !codes?.length && env.DEMO !== "0") seen = demo();
+    seen = seen.filter(x => inv.has(x.item));
+    const site = inv.sites.find(s => s.id === it.site);
+    return { ...it, seen, unknown: scanned.unknown, lines: it.dir === "out" && site ? compare(site.bom, seen) : [] };
+  }
+
+  const routes = {
+    "/api/confirm": b => b.dir === "in" ? inv.receive(b.lines, b.note, clean(b.who) || "keeper")
+      : b.dir === "return" ? inv.giveBack(b.site, b.lines, clean(b.who) || "worker")
+      : inv.checkout(b.site, b.lines, clean(b.who) || "worker"),
+    "/api/adjust": b => inv.adjust(b.item, b.count, b.reason, clean(b.who) || "keeper"),
+    "/api/min": b => inv.setMin(b.item, b.min),
+    "/api/item": b => inv.addItem(b),
+    "/api/site": b => inv.saveSite(b),
+    "/api/barcode": b => inv.bindCode(b.item, b.code),
+    "/api/reset": () => { if (env.ALLOW_RESET === "0") throw new Error("reset is off"); inv.reset(seed()); },
+  };
+
+  function post(path, body = {}) {
+    const fn = routes[path];
+    if (!fn) throw Object.assign(new Error("not found"), { code: 404 });
+    fn(body);
+    return state();
+  }
+
+  return { inv, state, scan, post, has: p => p === "/api/scan" || p in routes };
+}

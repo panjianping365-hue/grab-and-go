@@ -5,14 +5,14 @@ const PROMPT = (catalog) =>
 // Pick a backend from env. VISION_API_KEY + VISION_BASE_URL works with any OpenAI-compatible service:
 //   Gemini: https://generativelanguage.googleapis.com/v1beta/openai   model gemini-3.5-flash-lite
 //   Qwen:   https://dashscope-intl.aliyuncs.com/compatible-mode/v1    model qwen-vl-max
-export async function recognize(imageB64, mime, catalog, env = process.env) {
+export async function recognize(imageB64, mime, catalog, env = globalThis.process?.env || {}) {
   if (!imageB64) return demo(catalog);
   if (env.VISION_API_KEY) return viaOpenAI(imageB64, mime, catalog, env);
   if (env.ANTHROPIC_API_KEY) return viaAnthropic(imageB64, mime, catalog, env);
   return demo(catalog);
 }
 
-export const visionMode = (env = process.env) => env.VISION_API_KEY || env.ANTHROPIC_API_KEY ? "live" : "demo";
+export const visionMode = (env = globalThis.process?.env || {}) => env.VISION_API_KEY || env.ANTHROPIC_API_KEY ? "live" : "demo";
 
 async function viaOpenAI(b64, mime, catalog, env) {
   const base = (env.VISION_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");

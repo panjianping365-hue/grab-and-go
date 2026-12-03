@@ -1,24 +1,26 @@
-import fs from "node:fs";
 const clean = (s, n = 80) => String(s ?? "").trim().slice(0, n);
 const isQty = q => Number.isInteger(q) && q > 0 && q <= 99999;
 
-// Everything the warehouse knows: items, sites, stock, thresholds, history. Saved to one JSON file.
+// Everything the warehouse knows: items, sites, stock, thresholds, history.
+// `store` is { load() -> data|null, save(data) }: a JSON file on the server, localStorage in the browser, or null in tests.
+// No Node or browser APIs here, so the same core runs in both.
 export class Inventory {
-  constructor(seed, file) {
-    this.file = file;
+  constructor(seed, store) {
+    this.store = store || null;
     this.catalog = structuredClone(seed.catalog);
     this.sites = structuredClone(seed.sites);
     this.stock = { ...seed.stock };
     this.min = { ...(seed.min || {}) };
     this.log = [];
-    if (file && fs.existsSync(file)) Object.assign(this, JSON.parse(fs.readFileSync(file, "utf8")));
+    const saved = this.store?.load();
+    if (saved) for (const k of ["catalog", "sites", "stock", "min", "log"]) if (saved[k]) this[k] = saved[k];
   }
   // Back to the starting data (demo / video): same stock every time.
   reset(seed) {
     this.catalog = structuredClone(seed.catalog); this.sites = structuredClone(seed.sites);
     this.stock = { ...seed.stock }; this.min = { ...(seed.min || {}) }; this.log = []; this.save();
   }
-  save() { if (this.file) fs.writeFileSync(this.file, JSON.stringify({ catalog: this.catalog, sites: this.sites, stock: this.stock, min: this.min, log: this.log }, null, 1)); }
+  save() { this.store?.save({ catalog: this.catalog, sites: this.sites, stock: this.stock, min: this.min, log: this.log }); }
   has(id) { return this.catalog.some(c => c.id === id); }
   _rec(r) { const rec = { at: new Date().toISOString(), ...r }; this.log.push(rec); this.save(); return rec; }
 

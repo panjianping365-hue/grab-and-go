@@ -71,7 +71,7 @@ log:"记录",set:"设置(货品、工地)",item:"新货品:名称,单位,别名�
 none:"没认出东西,说一下数量吧。",noVoice:"这里不能语音,请打字。",listen:"在听…",lang:"EN",who:"人",
 snap:"拍下",close:"关",pick:"或选一张照片",camDeny:"摄像头被拦了:点地址栏的锁,允许摄像头。",camNo:"打不开摄像头。",useFile:"可以选照片。",
 micDeny:"麦克风被拦了:点地址栏的锁,允许麦克风。",micNet:"语音要联网(Chrome 用谷歌服务),请打字。",
-scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据"},
+scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据",save:"保存",keyHelp:"拍照识别:填你自己的 Gemini 密钥(只存在这台设备上)。不填就用演示结果。"},
 en:{photo:"Snap",photoS:"Photo or barcode",mic:"Say it",micS:"Where to, what to take",say:"e.g. going to Sunny Estate / restock / Sunny Estate return",go:"Check",tag:"Snap it. Say it. Stock moves.",looking:"Looking…",
 out:"OUT →",in:"IN",return:"RETURN ←",which:"Which site? Say it.",unsure:"Not sure. Tap one:",howmany:"Can't count. Type it:",
 plan:"Plan",short:"short",extra:"extra",ok:"✓",confirm:"✅ Confirm",c_out:"✅ Confirm take out",c_in:"✅ Confirm stock in",c_return:"✅ Confirm return",done:"Done. Stock updated.",stock:"Stock",low:"running low",count:"Set count",
@@ -79,14 +79,27 @@ log:"History",set:"Setup (items, sites)",item:"New item: name, unit, other names
 none:"Nothing seen. Say the counts.",noVoice:"No voice here. Type it.",listen:"Listening…",lang:"中文",who:"by",
 snap:"Snap",close:"Close",pick:"or pick a photo",camDeny:"Camera blocked: click the lock in the address bar, allow camera.",camNo:"Can't open the camera.",useFile:"Pick a photo instead.",
 micDeny:"Mic blocked: click the lock in the address bar, allow microphone.",micNet:"Voice needs the internet. Type it.",
-scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data"}};
+scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
 let L=localStorage.lang||(navigator.language.startsWith("zh")?"zh":"en"),S,R=null,img="";
 const t=k=>T[L][k],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const UNIT_ZH={roll:"卷",pcs:"个",unit:"台",box:"盒",m:"米",set:"套",bag:"袋"};
 const C=id=>{const c=S.catalog.find(c=>c.id===id)||{name:id,unit:"",aliases:[]};
  return {...c,name:L==="zh"&&c.aliases?.[0]?c.aliases[0]:c.name,unit:L==="zh"?UNIT_ZH[c.unit]||c.unit:c.unit}};
 function toast(m,err){const e=$("toast");e.textContent=m;e.className=err?"err":"";e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2500)}
-async function api(p,b){const r=await fetch(p,b?{method:"POST",body:JSON.stringify(b)}:{});const d=await r.json();if(!r.ok){toast("⚠ "+d.error,1);throw d}return d}
+// Two ways to run, same code: with the Node server (/api/...), or with no server at all (GitHub Pages):
+// then src/app.js runs right here and data lives in this browser (localStorage).
+let LOCAL=null;
+async function startLocal(){const {createApp}=await import("./src/app.js");
+ const J=async f=>(await fetch("./data/"+f)).json();
+ const seedData={catalog:await J("catalog.json"),sites:await J("sites.json"),stock:await J("seed-stock.json"),min:await J("min-stock.json")};
+ const store={load:()=>JSON.parse(localStorage.ggData||"null"),save:d=>{localStorage.ggData=JSON.stringify(d)}};
+ const env={get VISION_API_KEY(){return localStorage.ggKey||""},DAILY_AI_LIMIT:"50"};
+ LOCAL=createApp({seed:()=>structuredClone(seedData),store,env})}
+async function api(p,b){
+ if(LOCAL){try{return p==="/api/state"?LOCAL.state():p==="/api/scan"?await LOCAL.scan(b):LOCAL.post(p,b)}catch(e){toast("⚠ "+e.message,1);throw e}}
+ const r=await fetch(p.slice(1),b?{method:"POST",body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({error:"HTTP "+r.status}));if(!r.ok){toast("⚠ "+d.error,1);throw d}return d}
+async function boot(){try{const r=await fetch("api/state");if(!r.ok)throw 0;S=await r.json()}catch{await startLocal();S=LOCAL.state()}draw()}
+window.saveKey=()=>{const v=$("gk").value.trim();if(v)localStorage.ggKey=v;else delete localStorage.ggKey;$("gk").value="";toast(t("done"));S=LOCAL.state();draw()};
 function labels(){$("tPhotoS").textContent=t("photoS");$("tMicS").textContent=t("micS");$("tTag").textContent=t("tag");$("tPhoto").textContent=t("photo");$("tSnap").textContent=t("snap");$("tClose").textContent=t("close");$("tPick").textContent=t("pick");$("tMic").textContent=t("mic");$("say").placeholder=t("say");$("go").textContent=t("go");
  $("lang").textContent=t("lang");$("tLog").textContent=t("log");$("tSet").textContent=t("set")}
 $("lang").onclick=()=>{L=L==="zh"?"en":"zh";localStorage.lang=L;draw()};
@@ -158,6 +171,7 @@ function draw(){labels();drawOut();
  $("set").innerHTML=S.sites.map(s=>{const tk=S.bySite[s.id]||{};return `<div class=row><span><b>${esc(s.name)}</b><br><span class=mu>${s.bom.map(b=>`${nm(b.item)} ${tk[b.item]||0}/${b.qty}`).join(" · ")}</span></span></div>`}).join("")
   +`<input id=ni placeholder="${t("item")}"><button class="sec mini" onclick="addItem()">${t("add")}</button>
   <input id=ns placeholder="${t("site")}"><button class="sec mini" onclick="addSite()">${t("add")}</button>
+  ${LOCAL?`<p class=mu>${t("keyHelp")} ${S.vision==="live"?"✅":""}</p><input id=gk type=password autocomplete=off placeholder="Gemini API key"><button class="sec mini" onclick="saveKey()">${t("save")}</button>`:""}
   <p><button class="sec mini" onclick="resetAll()">↺ ${t("reset")}</button></p>`}
 window.resetAll=async()=>{if(!confirm(t("reset")+"?"))return;S=await api("/api/reset",{});R=null;codes=[];toast(t("done"));draw()};
 window.adj=async id=>{const v=prompt(t("count")+" — "+C(id).name,S.stock[id]);if(v===null||v==="")return;S=await api("/api/adjust",{item:id,count:+v,reason:"count"});toast(t("done"));draw()};
@@ -167,5 +181,5 @@ window.addSite=async()=>{const [head,list=""]=$("ns").value.split(/[;；]/);cons
  const find=n=>S.catalog.find(c=>[c.name,...c.aliases].some(a=>a.toLowerCase()===n.toLowerCase()))?.id;
  const bom=list.split(/[,，]/).map(x=>x.split(/[:：]/)).filter(x=>x[1]).map(([n,q])=>({item:find(n.trim())||n.trim(),qty:+q}));
  S=await api("/api/site",{id:"s"+Date.now().toString(36),name,aliases:[name,...al],bom});toast(t("done"));draw()};
-api("/api/state").then(d=>{S=d;draw()});
+boot();
 </script></body></html>
