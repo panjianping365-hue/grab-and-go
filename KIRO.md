@@ -4,7 +4,7 @@ Grab & Go was built from an empty folder during Kiroween 2026, with Kiro as the 
 
 ## Specs: requirements → design → tasks
 `.kiro/specs/grab-and-go/`
-- **requirements.md** — 11 numbered requirements (R1–R11) in plain "the system shall" form. Two of them carry the product: *R6, never guess a count* and *R8, stock changes only on Confirm, and a bad request changes nothing*.
+- **requirements.md** — 17 numbered requirements (R1–R17) in plain "the system shall" form, plus D1 for the development process. The first build had R1–R11; R12–R17 came one per iteration (below). Two of them carry the product: *R6, never guess a count* and *R8, stock changes only on Confirm, and a bad request changes nothing*.
 - **design.md** — one table: each part, its file, its job. It keeps the core (`src/`) free of web code so it can be reused.
 - **tasks.md** — checked off as features landed. Every task points back to the requirements it covers.
 
@@ -52,15 +52,16 @@ Five rounds after the hackathon build, as an example (`git log --oneline` shows 
 | 4 | `ba46e03` | R15 | CSV export of storeroom stock and site holdings: zero dependencies, UTF-8 BOM, quoting, formula-injection guard. |
 | 5 | `644c60e` | D1 | The related-tests hook above, both hooks in v1 format, and this section. |
 
-Two more after the five, same loop:
+Three more after the five, same loop:
 
 | Commit | Requirement | What changed |
 |---|---|---|
 | `5299f38` | R16 | The live service never returns the canned demo items; a sentence with no items comes back empty and asks for counts. |
 | `df269ef` | R14 fix | Undo froze the page on the live site. P5 passed because the backend was right; a real-click run in headless Chrome showed the cause: `window.confirm()` opened a native dialog that embedded browsers hide or auto-dismiss. The confirm is now in the page, and a browser end-to-end test clicks the whole path and fails on any native dialog. Lesson kept: a property test proves the logic, not the button. |
+| `04ba9db` | R17 | Closed the whole class, not just the reported button: a search of the front end for `alert(`, `confirm(`, `prompt(` found two more native dialogs (reset's `confirm`, the count's `prompt`). Reset now asks in the page; a count is typed into the tile with Confirm / Cancel, and a value that is not a whole number 0–99999 is refused before anything is sent. The browser end-to-end test now walks undo, count (four bad values, Cancel, a good value with Enter) and reset (Cancel, Confirm) and fails on a native dialog at any step; run against the old page it fails with `native dialogs opened: prompt: Set count — IP camera`. |
 
 ## Tests today
-`npm test` runs **50 tests, all passing** (counted from the run, not by hand): `core` 21, `vision-failure` 16, `csv` 5, `related-tests` 4, `property` 3, `e2e-undo` 1. The three property tests cover P1–P3 together, P4 and P5, each over hundreds of random runs. `e2e-undo` drives headless Chrome with real mouse clicks from the sentence to the undo and fails if a native dialog opens; it skips where Chrome is not installed.
+`npm test` runs **50 tests, all passing** (counted from the run, not by hand): `core` 21, `vision-failure` 16, `csv` 5, `related-tests` 4, `property` 3, `e2e-undo` 1. The three property tests cover P1–P3 together, P4 and P5, each over hundreds of random runs. `e2e-undo` drives headless Chrome with real mouse clicks and typing through undo, count and reset, and fails if a native dialog opens at any step; it skips where Chrome is not installed.
 
 ## What Kiro did well here
 - Turned loose spoken requirements into a numbered spec we could check work against.
