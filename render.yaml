@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: grab-and-go
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/state
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DAILY_AI_LIMIT
+        value: "100"
+      - key: VISION_API_KEY
+        sync: false
