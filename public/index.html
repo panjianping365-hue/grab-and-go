@@ -25,7 +25,7 @@ button.sec{background:var(--bg);color:var(--tx)}.mini{padding:8px 12px;font-size
 input,select{width:100%;padding:15px 16px;font-size:17px;border-radius:16px;border:1px solid var(--line);margin:14px 0 10px;background:var(--card);color:var(--tx);outline:none}
 input::placeholder{color:#9ca3af}input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac2)}
 select{width:auto;margin:4px 0;padding:8px 10px}
-#go{width:100%;height:54px;font-size:18px;border-radius:16px}
+#go{width:100%;height:54px;margin-top:12px;font-size:18px;border-radius:16px}
 .pick{text-align:center;margin:10px 0 0;font-size:14px;color:var(--mu)}.pick label{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .ok{color:var(--gr)}.bad{color:var(--rd)}.mu{color:var(--mu);font-size:14px}
@@ -82,6 +82,7 @@ micDeny:"Mic blocked: click the lock in the address bar, allow microphone.",micN
 scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
 let L=localStorage.lang||(navigator.language.startsWith("zh")?"zh":"en"),S,R=null,img="";
 const t=k=>T[L][k],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const SN=s=>!s?"":L==="zh"&&s.aliases?.[0]?s.aliases[0]:s.name;
 const UNIT_ZH={roll:"卷",pcs:"个",unit:"台",box:"盒",m:"米",set:"套",bag:"袋"};
 const C=id=>{const c=S.catalog.find(c=>c.id===id)||{name:id,unit:"",aliases:[]};
  return {...c,name:L==="zh"&&c.aliases?.[0]?c.aliases[0]:c.name,unit:L==="zh"?UNIT_ZH[c.unit]||c.unit:c.unit}};
@@ -142,7 +143,7 @@ function plan(){if(R.dir!=="out"||!R.site)return[];const s=S.sites.find(x=>x.id=
 function drawOut(){if(!R){$("out").innerHTML="";return}
  const site=S.sites.find(x=>x.id===R.site),needSite=R.dir==="return"&&!site;
  const uns=R.seen.filter(x=>x.confidence<.95&&x.candidates?.length>1),noq=R.seen.filter(x=>x.qty==null);
- let h=`<div class="card result"><span class="dir d-${R.dir}">${t(R.dir)}</span> <b>${esc(site?.name||"")}</b>`;
+ let h=`<div class="card result"><span class="dir d-${R.dir}">${t(R.dir)}</span> <b>${esc(SN(site))}</b>`;
  if(needSite)h+=`<p class=bad>${t("which")}</p>`;
  (R.unknown||[]).forEach(c=>h+=`<p>${t("newCode")} <b>${esc(c)}</b> = <select style="font-size:17px;padding:8px;border-radius:10px" onchange="bind('${esc(c)}',this)"><option value="">…</option>${S.catalog.map(x=>`<option value="${x.id}">${esc(C(x.id).name)}</option>`).join("")}</select></p>`);
  if(!R.seen.length&&!(R.unknown||[]).length)h+=`<p class=bad>${t("none")}</p>`;
@@ -165,10 +166,10 @@ function draw(){labels();drawOut();
   return `<div class="tile${low?" low":""}" title="${t("count")}" onclick="adj('${c.id}')"><div class=nm>${esc(C(c.id).name)}</div>
   <div><span class=n>${n}</span> <span class=mu>${esc(C(c.id).unit)}</span></div>${low?`<div class=mu style="color:var(--rd)">${t("low")}</div>`:""}
   <div class=meter><i style="width:${pct}%"></i></div></div>`}).join("")+`</div>`;
- const nm=id=>esc(C(id).name),sn=id=>esc(S.sites.find(s=>s.id===id)?.name||"");
+ const nm=id=>esc(C(id).name),sn=id=>esc(SN(S.sites.find(s=>s.id===id)));
  $("log").innerHTML=S.log.slice(0,30).map(r=>`<div class=row><span><span class="dir d-${r.type==="adjust"?"return":r.type}">${r.type==="adjust"?"盘点 / count":t(r.type)}</span> ${sn(r.site)}
   <br><span class=mu>${new Date(r.at).toLocaleString()} · ${esc(r.who)}</span></span><span>${r.type==="adjust"?`${nm(r.item)} ${r.before}→${r.after}`:r.lines.map(l=>`${nm(l.item)} ${r.type==="out"?"−":"+"}${l.qty}`).join("<br>")}</span></div>`).join("")||"—";
- $("set").innerHTML=S.sites.map(s=>{const tk=S.bySite[s.id]||{};return `<div class=row><span><b>${esc(s.name)}</b><br><span class=mu>${s.bom.map(b=>`${nm(b.item)} ${tk[b.item]||0}/${b.qty}`).join(" · ")}</span></span></div>`}).join("")
+ $("set").innerHTML=S.sites.map(s=>{const tk=S.bySite[s.id]||{};return `<div class=row><span><b>${esc(SN(s))}</b><br><span class=mu>${s.bom.map(b=>`${nm(b.item)} ${tk[b.item]||0}/${b.qty}`).join(" · ")}</span></span></div>`}).join("")
   +`<input id=ni placeholder="${t("item")}"><button class="sec mini" onclick="addItem()">${t("add")}</button>
   <input id=ns placeholder="${t("site")}"><button class="sec mini" onclick="addSite()">${t("add")}</button>
   ${LOCAL?`<p class=mu>${t("keyHelp")} ${S.vision==="live"?"✅":""}</p><input id=gk type=password autocomplete=off placeholder="Gemini API key"><button class="sec mini" onclick="saveKey()">${t("save")}</button>`:""}
