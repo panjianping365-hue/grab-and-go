@@ -14,11 +14,26 @@ export async function recognize(imageB64, mime, catalog, env = globalThis.proces
 
 export const visionMode = (env = globalThis.process?.env || {}) => env.VISION_API_KEY || env.ANTHROPIC_API_KEY ? "live" : "demo";
 
+// One error type for every way the vision call can fail (R13). kind: network | timeout | rate_limit | server | bad_reply
+export class VisionError extends Error {
+  constructor(kind, detail) { super(`vision ${kind}${detail ? ": " + detail : ""}`); this.kind = kind; }
+}
+async function call(url, init, ms) {
+  let r;
+  try { r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms) }); }
+  catch (e) { throw new VisionError(e?.name === "TimeoutError" || e?.name === "AbortError" ? "timeout" : "network", e?.message); }
+  if (r.status === 429) throw new VisionError("rate_limit", "429");
+  if (!r.ok) throw new VisionError("server", String(r.status));
+  try { return await r.json(); } catch { throw new VisionError("bad_reply", "not json"); }
+}
+function parseOrFail(txt, catalog) {
+  try { return parseItems(txt, catalog); } catch (e) { throw new VisionError("bad_reply", e.message); }
+}
+
 async function viaOpenAI(b64, mime, catalog, env) {
   const base = (env.VISION_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
-  const r = await fetch(base + "/chat/completions", {
+  const j = await call(base + "/chat/completions", {
     method: "POST",
-    signal: AbortSignal.timeout(45000),
     headers: { authorization: "Bearer " + env.VISION_API_KEY, "content-type": "application/json" },
     body: JSON.stringify({
       model: env.VISION_MODEL || "gemini-3.5-flash-lite", temperature: 0,
@@ -26,9 +41,8 @@ async function viaOpenAI(b64, mime, catalog, env) {
         { type: "text", text: PROMPT(catalog) },
         { type: "image_url", image_url: { url: `data:${mime || "image/jpeg"};base64,${b64}` } }] }],
     }),
-  });
-  if (!r.ok) throw new Error("vision api " + r.status);
-  return parseItems((await r.json()).choices?.[0]?.message?.content || "", catalog);
+  }, +env.VISION_TIMEOUT_MS || 45000);
+  return parseOrFail(j.choices?.[0]?.message?.content || "", catalog);
 }
 
 // Offline demo result (synthetic): matches the 30-second demo table. The cable is deliberately uncertain.
@@ -41,7 +55,7 @@ export function demo() {
 }
 
 async function viaAnthropic(b64, mime, catalog, env) {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const j = await call("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
@@ -50,10 +64,8 @@ async function viaAnthropic(b64, mime, catalog, env) {
         { type: "image", source: { type: "base64", media_type: mime || "image/jpeg", data: b64 } },
         { type: "text", text: PROMPT(catalog) }] }],
     }),
-  });
-  if (!r.ok) throw new Error("vision api " + r.status);
-  const txt = (await r.json()).content[0].text;
-  return parseItems(txt, catalog);
+  }, +env.VISION_TIMEOUT_MS || 45000);
+  return parseOrFail(j.content?.[0]?.text || "", catalog);
 }
 
 // "2箱", "3 pcs", 4 -> 4. Anything else -> null (never guess).

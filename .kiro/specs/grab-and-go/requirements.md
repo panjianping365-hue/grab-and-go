@@ -14,3 +14,4 @@ Goal: the simplest stock in/out a non-technical worker can use with no training 
 **R10.** The core shall be plain modules plus a two-call HTTP API so other systems can reuse it.
 **R11.** No keys or company data in the repo; demo data is synthetic.
 **R12.** Every push to `main` shall deploy the live demo automatically; the deploy setting lives in `render.yaml`, not only in the Render dashboard.
+**R13.** When photo recognition fails (no network, HTTP 429 or 5xx, timeout, unreadable reply), the preview shall still return the spoken and scanned items and the material-list check, marked `vision: unavailable`, and the screen shall say "Recognition is temporarily unavailable, please retry". This is distinct from `vision: none` (the photo was read but nothing was recognized). The photo and the typed sentence shall be kept for the retry, and Confirm shall stay disabled until the retry succeeds or the worker drops the photo.

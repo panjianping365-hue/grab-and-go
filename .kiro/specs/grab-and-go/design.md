@@ -11,6 +11,11 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 | Inventory | `src/inventory.js` | atomic checkout / receive / return / count, barcodes, log; storage is pluggable |
 | UI | `public/index.html` | one page, big buttons |
 
+## Recognition failures (R13)
+- `recognize` throws a `VisionError` with `kind`: `network`, `timeout`, `rate_limit` (429), `server` (5xx and other HTTP errors), `bad_reply` (no JSON).
+- `app.scan` catches it and never fails the whole preview: it returns the spoken/scanned items, the material-list lines, and `vision: { status, kind? }` where status is `ok`, `none` (read, nothing found), `unavailable` (the call failed) or `limit` (our own daily photo cap). No photo means no `vision` field.
+- The UI keeps the photo and the sentence in memory, shows the message for the status with "Retry" and "Continue without photo", and disables Confirm while status is `unavailable` or `limit`.
+
 ## Deployment (R12)
 - `render.yaml` is a Render Blueprint: one free web service, `npm start`, health check `/api/state`.
 - Auto-deploy is set in the file: `autoDeployTrigger: commit` (current field) and `autoDeploy: true` (the older name, kept for readers; Render uses `autoDeployTrigger` when both are present).

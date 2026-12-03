@@ -9,6 +9,12 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Iteration 2: recognition failures in plain words (R13)
+- [x] `VisionError` with kinds from fetch errors, timeouts, HTTP status and bad replies
+- [x] `app.scan` returns items + material list + `vision.status` instead of failing
+- [x] UI: message per status, Retry, Continue without photo, Confirm disabled while unavailable; photo and sentence kept
+- [x] Tests: network, 429, timeout, 500, bad reply, empty result, daily limit
+
 ## Iteration 1: auto-deploy (R12)
 - [x] `render.yaml`: `autoDeployTrigger: commit` + `autoDeploy: true`
 - [ ] Render GitHub App installed on the repo (owner action), then a push deploys by itself

@@ -5,7 +5,7 @@ import { Inventory } from "./inventory.js";
 import { compare } from "./matcher.js";
 import { intent, spokenItems } from "./say.js";
 import { decodeImage } from "./image.js";
-import { recognize, demo, visionMode } from "./recognize.js";
+import { recognize, demo, visionMode, VisionError } from "./recognize.js";
 
 const clean = x => String(x ?? "").trim().slice(0, 40);
 
@@ -23,17 +23,29 @@ export function createApp({ seed, store, env = {} }) {
     let seen = spokenItems(say, inv.catalog);
     const said = new Set(seen.map(x => x.item)); // what the worker said beats scans and photos
     seen = [...seen, ...scanned.seen.filter(x => !said.has(x.item))];
+    let vision; // R13: ok | none | unavailable | limit; absent when there is no photo
     if (image) {
-      const img = decodeImage(image);
+      const img = decodeImage(image); // a broken upload is the caller's error, not the service's
       const today = new Date().toDateString();
       if (ai.day !== today) Object.assign(ai, { n: 0, day: today });
-      if (++ai.n > limit) throw Object.assign(new Error("daily photo limit reached"), { code: 429 });
-      const have = new Set(seen.map(x => x.item));
-      seen = [...seen, ...(await recognize(image, img.mime, inv.catalog, env)).filter(x => !have.has(x.item))];
+      if (ai.n >= limit) vision = { status: "limit" };
+      else {
+        ai.n++;
+        try {
+          const fromPhoto = (await recognize(image, img.mime, inv.catalog, env)).filter(x => inv.has(x.item));
+          const have = new Set(seen.map(x => x.item));
+          seen = [...seen, ...fromPhoto.filter(x => !have.has(x.item))];
+          vision = { status: fromPhoto.length ? "ok" : "none" };
+        } catch (e) {
+          if (!(e instanceof VisionError)) throw e;
+          ai.n--; // a failed call does not use up the daily cap
+          vision = { status: "unavailable", kind: e.kind };
+        }
+      }
     } else if (!seen.length && !codes?.length && env.DEMO !== "0") seen = demo();
     seen = seen.filter(x => inv.has(x.item));
     const site = inv.sites.find(s => s.id === it.site);
-    return { ...it, seen, unknown: scanned.unknown, lines: it.dir === "out" && site ? compare(site.bom, seen) : [] };
+    return { ...it, seen, unknown: scanned.unknown, lines: it.dir === "out" && site ? compare(site.bom, seen) : [], ...(vision ? { vision } : {}) };
   }
 
   const routes = {

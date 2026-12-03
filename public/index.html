@@ -44,6 +44,7 @@ details summary{cursor:pointer;list-style:none;font-weight:700;font-size:17px}de
 details summary::after{content:"›";float:right;color:var(--mu)}details[open] summary::after{content:"⌄"}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #toast.err{background:var(--rd)}
+.vbox{background:var(--or2);color:var(--tx);border-radius:16px;padding:12px 14px;margin:12px 0}.vbox p{margin:10px 0 0}
 .result{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 footer{text-align:center;color:var(--mu);font-size:12px;margin-top:24px}
 </style></head><body><main>
@@ -71,7 +72,7 @@ log:"记录",set:"设置(货品、工地)",item:"新货品:名称,单位,别名�
 none:"没认出东西,说一下数量吧。",noVoice:"这里不能语音,请打字。",listen:"在听…",lang:"EN",who:"人",
 snap:"拍下",close:"关",pick:"或选一张照片",camDeny:"摄像头被拦了:点地址栏的锁,允许摄像头。",camNo:"打不开摄像头。",useFile:"可以选照片。",
 micDeny:"麦克风被拦了:点地址栏的锁,允许麦克风。",micNet:"语音要联网(Chrome 用谷歌服务),请打字。",
-scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据",save:"保存",keyHelp:"拍照识别:填你自己的 Gemini 密钥(只存在这台设备上)。不填就用演示结果。"},
+scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据",save:"保存",vUnavail:"识别服务暂时不可用,请重试",vLimit:"今天的拍照识别次数用完了",vKept:"照片和你填的内容都还在。",vNone:"照片里没认出货。说一下数量,或换个角度再拍。",retry:"重试",noPhoto:"不用照片,继续",keyHelp:"拍照识别:填你自己的 Gemini 密钥(只存在这台设备上)。不填就用演示结果。"},
 en:{photo:"Snap",photoS:"Photo or barcode",mic:"Say it",micS:"Where to, what to take",say:"e.g. going to Sunny Estate / restock / Sunny Estate return",go:"Check",tag:"Snap it. Say it. Stock moves.",looking:"Looking…",
 out:"OUT →",in:"IN",return:"RETURN ←",which:"Which site? Say it.",unsure:"Not sure. Tap one:",howmany:"Can't count. Type it:",
 plan:"Plan",short:"short",extra:"extra",ok:"✓",confirm:"✅ Confirm",c_out:"✅ Confirm take out",c_in:"✅ Confirm stock in",c_return:"✅ Confirm return",done:"Done. Stock updated.",stock:"Stock",low:"running low",count:"Set count",
@@ -79,7 +80,7 @@ log:"History",set:"Setup (items, sites)",item:"New item: name, unit, other names
 none:"Nothing seen. Say the counts.",noVoice:"No voice here. Type it.",listen:"Listening…",lang:"中文",who:"by",
 snap:"Snap",close:"Close",pick:"or pick a photo",camDeny:"Camera blocked: click the lock in the address bar, allow camera.",camNo:"Can't open the camera.",useFile:"Pick a photo instead.",
 micDeny:"Mic blocked: click the lock in the address bar, allow microphone.",micNet:"Voice needs the internet. Type it.",
-scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
+scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data",save:"Save",vUnavail:"Recognition is temporarily unavailable, please retry",vLimit:"Today's photo limit is used up",vKept:"Your photo and what you typed are kept.",vNone:"Nothing recognized in the photo. Say the counts, or try another angle.",retry:"Retry",noPhoto:"Continue without photo",keyHelp:"Photo counting: paste your own Gemini API key (kept only on this device). Without it, photos return a demo result."}};
 let L=localStorage.lang||(navigator.language.startsWith("zh")?"zh":"en"),S,R=null,img="";
 const t=k=>T[L][k],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const SN=s=>!s?"":L==="zh"&&s.aliases?.[0]?s.aliases[0]:s.name;
@@ -145,16 +146,21 @@ function drawOut(){if(!R){$("out").innerHTML="";return}
  const uns=R.seen.filter(x=>x.confidence<.95&&x.candidates?.length>1),noq=R.seen.filter(x=>x.qty==null);
  let h=`<div class="card result"><span class="dir d-${R.dir}">${t(R.dir)}</span> <b>${esc(SN(site))}</b>`;
  if(needSite)h+=`<p class=bad>${t("which")}</p>`;
+ // R13: say plainly what happened to the photo; the photo and sentence stay for a retry.
+ const vs=R.vision?.status;
+ if(vs==="unavailable"||vs==="limit")h+=`<div class=vbox><b>⚠ ${t(vs==="limit"?"vLimit":"vUnavail")}</b><br><span class=mu>${t("vKept")}</span><p>${vs==="unavailable"?`<button class=mini onclick="check()">↻ ${t("retry")}</button> `:""}<button class="sec mini" onclick="dropPhoto()">${t("noPhoto")}</button></p></div>`;
+ if(vs==="none")h+=`<div class=vbox><b>${t("vNone")}</b></div>`;
  (R.unknown||[]).forEach(c=>h+=`<p>${t("newCode")} <b>${esc(c)}</b> = <select style="font-size:17px;padding:8px;border-radius:10px" onchange="bind('${esc(c)}',this)"><option value="">…</option>${S.catalog.map(x=>`<option value="${x.id}">${esc(C(x.id).name)}</option>`).join("")}</select></p>`);
- if(!R.seen.length&&!(R.unknown||[]).length)h+=`<p class=bad>${t("none")}</p>`;
+ if(!R.seen.length&&!(R.unknown||[]).length&&vs!=="none"&&vs!=="unavailable"&&vs!=="limit")h+=`<p class=bad>${t("none")}</p>`;
  R.seen.forEach((x,i)=>{const u=uns.includes(x);
   h+=`<div class=row><span>${esc(C(x.item).name)}${u?`<br><span class=mu>${t("unsure")}</span> ${x.candidates.map(c=>`<button class="sec mini" onclick="pick(${i},'${c}')">${esc(C(c).name)}</button>`).join(" ")}`:""}</span>
   <span class=qty>${x.qty==null?`<input type=number min=1 style="width:80px;margin:0" placeholder="?" onchange="setQ(${i},this.value)">`
    :`<button class="sec mini" onclick="bump(${i},-1)">−</button><b>${x.qty}</b><button class="sec mini" onclick="bump(${i},1)">+</button>`}<span class=mu>${esc(C(x.item).unit)}</span></span></div>`});
  const p=plan();if(p.length){h+=`<p class=mu>${t("plan")}</p>`;p.forEach(l=>{const d=l.got-l.need;
   h+=`<div class=row><span>${esc(C(l.item).name)}</span><span class="${d?"bad":"ok"}">${l.got}/${l.need} ${d<0?"⚠ "+t("short")+" "+(-d):d>0?"⚠ "+t("extra")+" "+d:t("ok")}</span></div>`})}
- const can=!needSite&&R.seen.length&&!uns.length&&!noq.length;
+ const can=!needSite&&R.seen.length&&!uns.length&&!noq.length&&vs!=="unavailable"&&vs!=="limit";
  h+=`<p><button style="width:100%" onclick="confirmIt()" ${can?"":"disabled"}>${t("c_"+R.dir)}</button></p></div>`;$("out").innerHTML=h}
+window.dropPhoto=()=>{img="";$("pv").innerHTML="";check()};
 window.pick=(i,c)=>{Object.assign(R.seen[i],{item:c,confidence:1});delete R.seen[i].candidates;drawOut()};
 window.setQ=(i,v)=>{R.seen[i].qty=+v>0?Math.floor(+v):null;drawOut()};
 window.bump=(i,d)=>{R.seen[i].qty+=d;if(R.seen[i].qty<1)R.seen.splice(i,1);drawOut()};
