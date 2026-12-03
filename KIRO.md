@@ -50,7 +50,10 @@ Five rounds after the hackathon build, as an example (`git log --oneline` shows 
 | 2 | `b9fa9ab` | R13 | Recognition failures (network, 429, timeout, 5xx, bad reply) no longer fail the preview: spoken items and the material list stay, the screen says "temporarily unavailable, please retry", "nothing recognized" is a separate message, the photo and sentence are kept, Confirm waits. 14 failure-branch tests. |
 | 3 | `e67aec0` | R14 | Undo the last stock change, logged as its own record; property test P5. |
 | 4 | `ba46e03` | R15 | CSV export of storeroom stock and site holdings: zero dependencies, UTF-8 BOM, quoting, formula-injection guard. |
-| 5 | this round | D1 | The related-tests hook above, both hooks in v1 format, and this section. |
+| 5 | `644c60e` | D1 | The related-tests hook above, both hooks in v1 format, and this section. |
+
+## Tests today
+`npm test` runs **47 tests, all passing** (counted from the run, not by hand): `core` 21, `vision-failure` 14, `csv` 5, `related-tests` 4, `property` 3. The three property tests cover P1–P3 together, P4 and P5, each over hundreds of random runs.
 
 ## What Kiro did well here
 - Turned loose spoken requirements into a numbered spec we could check work against.

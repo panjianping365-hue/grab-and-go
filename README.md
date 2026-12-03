@@ -13,11 +13,15 @@ Small crews grab parts with no barcode and never log them. Grab & Go has **one s
 
 Unsure photo items (Cat5e vs Cat6) show 2-3 choices. Counts it can't see are left blank for you to type, never guessed. Nothing changes until you tap Confirm. Tap a stock number to correct it after a count.
 
+- **Undo last:** the latest confirmed change can be undone once; the undo is logged and the original stays in the history.
+- **Export CSV:** storeroom stock and what each site holds (name, spec, quantity, unit, site), Excel-ready.
+- **When recognition is down** (no network, rate limit, timeout), the screen says so plainly, keeps your photo and sentence, and offers Retry or Continue without photo. "Nothing recognized" is a different message.
+
 ## Run
 ```
 npm start                          # http://127.0.0.1:3000 (voice, typing, barcodes work; photos use a demo result)
 VISION_API_KEY=... npm start       # real photo counting via Gemini (gemini-3.5-flash-lite by default)
-npm test                           # unit + property-based tests
+npm test                           # 47 tests: unit, failure-branch and property-based (all passing)
 ```
 No dependencies. Demo data in `data/` is synthetic.
 
@@ -26,9 +30,11 @@ The core is plain modules with no web code, so another system can call it:
 - `src/say.js`: sentence → in / out / return, site, items with counts (Chinese numerals too)
 - `src/recognize.js`: photo → items, confidence, candidates
 - `src/matcher.js`: site material list vs what was taken
-- `src/inventory.js`: checkout, receive, giveBack, adjust; one JSON file; bad input changes nothing
-- HTTP: `POST /api/scan {image?, say}` → preview, `POST /api/confirm {dir, site, lines}` → commit
+- `src/inventory.js`: checkout, receive, giveBack, adjust, undo; pluggable storage; bad input changes nothing
+- `src/csv.js`: CSV export, no library
+- `src/app.js`: everything behind two calls, the same on the server and in the browser
+- HTTP: `POST /api/scan {image?, say, codes?}` → preview, `POST /api/confirm {dir, site, lines}` → commit, `POST /api/undo`, `GET /api/export.csv?lang=en|zh`
 
-Built with Kiro: see `.kiro/` (specs, steering, hook).
+Built with Kiro: see `KIRO.md` and `.kiro/` (specs, steering, two hooks).
 
 License: MIT
