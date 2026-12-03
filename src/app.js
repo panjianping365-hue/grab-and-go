@@ -43,7 +43,7 @@ export function createApp({ seed, store, env = {} }) {
           vision = { status: "unavailable", kind: e.kind };
         }
       }
-    } else if (!seen.length && !codes?.length && env.DEMO !== "0") seen = demo();
+    } else if (!seen.length && !codes?.length && visionMode(env) === "demo" && env.DEMO !== "0") seen = demo(); // R16: never on the live service
     seen = seen.filter(x => inv.has(x.item));
     const site = inv.sites.find(s => s.id === it.site);
     return { ...it, seen, unknown: scanned.unknown, lines: it.dir === "out" && site ? compare(site.bom, seen) : [], ...(vision ? { vision } : {}) };

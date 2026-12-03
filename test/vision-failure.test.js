@@ -71,6 +71,22 @@ test("scan: daily cap is 'limit'; failed calls do not use it up", async () => {
   assert.deepEqual(capped.vision, { status: "limit" });
 });
 
+test("R16: with a key, a sentence with no items returns no items (no canned demo)", async () => {
+  const app = createApp({ seed, store: null, env: live });
+  const r = await app.scan({ say: "going to Sunny Estate" });
+  assert.equal(r.site, "sunny");
+  assert.deepEqual(r.seen, []);
+  assert.equal(r.lines.find(l => l.item === "cam").status, "short", "the material list still shows what is needed");
+});
+
+test("R16: with no key, the same sentence still gets the demo result (local try-out)", async () => {
+  const app = createApp({ seed, store: null, env: {} });
+  const r = await app.scan({ say: "going to Sunny Estate" });
+  assert.ok(r.seen.length > 0);
+  const off = createApp({ seed, store: null, env: { DEMO: "0" } });
+  assert.deepEqual((await off.scan({ say: "going to Sunny Estate" })).seen, []);
+});
+
 test("scan without a photo has no vision field", async () => {
   const app = createApp({ seed, store: null, env: live });
   const r = await app.scan({ say: "进货 2个电源" });

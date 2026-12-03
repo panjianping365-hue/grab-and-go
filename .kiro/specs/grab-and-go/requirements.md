@@ -20,3 +20,4 @@ Goal: the simplest stock in/out a non-technical worker can use with no training 
 
 ## Development process
 **D1.** When the agent creates or saves a file in `src/`, Kiro shall run only the tests that depend on that file (directly or through other `src/` modules) and report failures back to the agent; a new `src/` file that no test depends on shall be reported as missing a test. Saving a test file or `server.js` shall run the whole suite. Hooks use the Kiro v1 hook format (`.kiro/hooks/*.json`, `version: "v1"`).
+**R16.** When a vision key is configured (the live service), the preview shall never return canned demo items: a sentence that names no items, with no photo and no barcode, shall come back empty and the screen shall ask for counts. The demo result is only for running with no key.

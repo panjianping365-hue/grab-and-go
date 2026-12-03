@@ -31,6 +31,9 @@ Browser (photo, barcode, voice via Web Speech, confirm) -> `server.js` -> `src/a
 - `undoable()` tells the UI what the next undo would reverse; `bySite()` and log replay treat `undo` as the reverse of `of`.
 - HTTP / app route: `POST /api/undo`. UI: an "Undo last" button on the stock card, naming what it reverses.
 
+## Demo result (R16)
+- `demo()` returns a fixed set of items. `app.scan` uses it only when nothing was said, scanned or photographed **and** `visionMode(env)` is `demo` (no key) and `DEMO` is not `0`. The live service has a key, so it never shows canned items; an empty preview shows "Nothing seen. Say the counts."
+
 ## Recognition failures (R13)
 - `recognize` throws a `VisionError` with `kind`: `network`, `timeout`, `rate_limit` (429), `server` (5xx and other HTTP errors), `bad_reply` (no JSON).
 - `app.scan` catches it and never fails the whole preview: it returns the spoken/scanned items, the material-list lines, and `vision: { status, kind? }` where status is `ok`, `none` (read, nothing found), `unavailable` (the call failed) or `limit` (our own daily photo cap). No photo means no `vision` field.

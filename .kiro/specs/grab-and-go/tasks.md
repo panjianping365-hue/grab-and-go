@@ -9,6 +9,10 @@
 - [x] Deploy to a public URL
 - [ ] Demo video, English write-up
 
+## Iteration 6: no demo result on the live service (R16)
+- [x] `app.scan`: demo fallback only when `visionMode(env)` is `demo` (and `DEMO` is not `0`)
+- [x] Tests: with a key, "going to Sunny Estate" returns no items; without a key it still returns the demo
+
 ## Iteration 5: related-tests hook and the iteration process (D1)
 - [x] `scripts/related-tests.mjs` with an exported `relatedTests(file)` and a test for it
 - [x] `.kiro/hooks/related-tests.json` (v1), `test-on-save.json` rewritten in v1 without `src/`
