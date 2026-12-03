@@ -1,0 +1,9 @@
+{
+  "name": "grab-and-go",
+  "version": "0.1.0",
+  "description": "Snap a photo, say the site. Stock goes out. No barcodes.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node --test test/*.test.js" },
+  "engines": { "node": ">=20" }
+}

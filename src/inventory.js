@@ -1,0 +1,112 @@
+import fs from "node:fs";
+const clean = (s, n = 80) => String(s ?? "").trim().slice(0, n);
+const isQty = q => Number.isInteger(q) && q > 0 && q <= 99999;
+
+// Everything the warehouse knows: items, sites, stock, thresholds, history. Saved to one JSON file.
+export class Inventory {
+  constructor(seed, file) {
+    this.file = file;
+    this.catalog = structuredClone(seed.catalog);
+    this.sites = structuredClone(seed.sites);
+    this.stock = { ...seed.stock };
+    this.min = { ...(seed.min || {}) };
+    this.log = [];
+    if (file && fs.existsSync(file)) Object.assign(this, JSON.parse(fs.readFileSync(file, "utf8")));
+  }
+  // Back to the starting data (demo / video): same stock every time.
+  reset(seed) {
+    this.catalog = structuredClone(seed.catalog); this.sites = structuredClone(seed.sites);
+    this.stock = { ...seed.stock }; this.min = { ...(seed.min || {}) }; this.log = []; this.save();
+  }
+  save() { if (this.file) fs.writeFileSync(this.file, JSON.stringify({ catalog: this.catalog, sites: this.sites, stock: this.stock, min: this.min, log: this.log }, null, 1)); }
+  has(id) { return this.catalog.some(c => c.id === id); }
+  _rec(r) { const rec = { at: new Date().toISOString(), ...r }; this.log.push(rec); this.save(); return rec; }
+
+  // Site is optional: a worker can take anything out; it is logged with no site.
+  checkout(site, lines, who = "worker") {
+    site = site || null;
+    if (site && !this.sites.some(s => s.id === site)) throw new Error("unknown site");
+    if (!lines?.length) throw new Error("nothing to take");
+    for (const l of lines) {
+      if (!this.has(l.item)) throw new Error("unknown item: " + l.item);
+      if (!isQty(l.qty)) throw new Error("bad qty");
+    }
+    const need = {};
+    for (const l of lines) need[l.item] = (need[l.item] || 0) + l.qty;
+    for (const [i, q] of Object.entries(need)) if ((this.stock[i] ?? 0) < q) throw new Error("not enough stock: " + i);
+    for (const [i, q] of Object.entries(need)) this.stock[i] -= q;
+    return this._rec({ type: "out", site, who, lines: lines.map(l => ({ item: l.item, qty: l.qty })) });
+  }
+  receive(lines, note = "", who = "keeper") {
+    if (!lines?.length) throw new Error("nothing received");
+    for (const l of lines) { if (!this.has(l.item)) throw new Error("unknown item: " + l.item); if (!isQty(l.qty)) throw new Error("bad qty"); }
+    for (const l of lines) this.stock[l.item] = (this.stock[l.item] || 0) + l.qty;
+    return this._rec({ type: "in", who, note: clean(note), lines: lines.map(l => ({ item: l.item, qty: l.qty })) });
+  }
+  // Leftovers come back from a site: stock goes up, the site's total goes down.
+  giveBack(site, lines, who = "worker") {
+    if (!this.sites.some(s => s.id === site)) throw new Error("unknown site");
+    if (!lines?.length) throw new Error("nothing to return");
+    for (const l of lines) { if (!this.has(l.item)) throw new Error("unknown item: " + l.item); if (!isQty(l.qty)) throw new Error("bad qty"); }
+    for (const l of lines) this.stock[l.item] = (this.stock[l.item] || 0) + l.qty;
+    return this._rec({ type: "return", site, who, lines: lines.map(l => ({ item: l.item, qty: l.qty })) });
+  }
+  // Stock count: set the true number, keep the difference in the history.
+  adjust(item, count, reason = "", who = "keeper") {
+    if (!this.has(item)) throw new Error("unknown item");
+    if (!Number.isInteger(count) || count < 0 || count > 99999) throw new Error("bad count");
+    const before = this.stock[item] || 0;
+    this.stock[item] = count;
+    return this._rec({ type: "adjust", who, item, before, after: count, note: clean(reason) });
+  }
+  setMin(item, n) {
+    if (!this.has(item)) throw new Error("unknown item");
+    if (!Number.isInteger(n) || n < 0 || n > 99999) throw new Error("bad number");
+    this.min[item] = n; this.save();
+  }
+  addItem({ id, name, unit, aliases = [] }) {
+    id = clean(id, 30).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    name = clean(name); if (!id || !name) throw new Error("need id and name");
+    if (this.has(id)) throw new Error("item exists");
+    this.catalog.push({ id, name, unit: clean(unit, 10) || "pcs", aliases: aliases.map(a => clean(a, 30)).filter(Boolean).slice(0, 10) });
+    this.stock[id] = 0; this.save(); return id;
+  }
+  saveSite({ id, name, aliases = [], bom = [] }) {
+    id = clean(id, 30).toLowerCase().replace(/[^a-z0-9_-]/g, ""); name = clean(name);
+    if (!id || !name) throw new Error("need id and name");
+    for (const b of bom) if (!this.has(b.item) || !isQty(b.qty)) throw new Error("bad material list");
+    const site = { id, name, aliases: aliases.map(a => clean(a, 30)).filter(Boolean).slice(0, 10), bom: bom.map(b => ({ item: b.item, qty: b.qty })) };
+    const i = this.sites.findIndex(s => s.id === id);
+    if (i >= 0) this.sites[i] = site; else this.sites.push(site);
+    this.save(); return id;
+  }
+  // Barcodes are optional: items without one still work by photo or voice.
+  itemByCode(code) { code = clean(code, 64); return code ? this.catalog.find(c => (c.barcodes || []).includes(code))?.id ?? null : null; }
+  bindCode(item, code) {
+    code = clean(code, 64);
+    if (!this.has(item)) throw new Error("unknown item");
+    if (!/^[\w.-]{3,64}$/.test(code)) throw new Error("bad barcode");
+    const owner = this.itemByCode(code);
+    if (owner && owner !== item) throw new Error("barcode already used by " + owner);
+    const c = this.catalog.find(c => c.id === item);
+    c.barcodes = [...new Set([...(c.barcodes || []), code])].slice(0, 20);
+    this.save();
+  }
+  // Scanned codes -> item lines (each scan counts 1) and the codes nobody knows yet.
+  fromCodes(codes = []) {
+    const out = {}, unknown = [];
+    for (const raw of codes.slice(0, 500)) {
+      const id = this.itemByCode(raw);
+      if (id) out[id] = (out[id] || 0) + 1; else if (!unknown.includes(clean(raw, 64))) unknown.push(clean(raw, 64));
+    }
+    return { seen: Object.entries(out).map(([item, qty]) => ({ item, qty, confidence: 1 })), unknown };
+  }
+  low() { return this.catalog.filter(c => this.min[c.id] != null && (this.stock[c.id] || 0) <= this.min[c.id]).map(c => c.id); }
+  // How much each site has taken so far.
+  bySite() {
+    const out = {};
+    for (const r of this.log) if (r.type === "out" || r.type === "return")
+      for (const l of r.lines) { out[r.site] ??= {}; out[r.site][l.item] = (out[r.site][l.item] || 0) + (r.type === "out" ? l.qty : -l.qty); }
+    return out;
+  }
+}

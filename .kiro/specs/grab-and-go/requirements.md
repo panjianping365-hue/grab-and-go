@@ -1,0 +1,15 @@
+# Requirements
+
+Goal: the simplest stock in/out a non-technical worker can use with no training and no barcode.
+
+**R1.** The app shall have one main screen: photo, voice, one sentence, Confirm.
+**R2.** From one sentence the system shall decide direction (out to a site, in, return from a site) and the site.
+**R3.** When the sentence names items with counts (digits or Chinese numerals), the system shall use them with no photo and no AI.
+**R4.** When a photo is given, the system shall recognize items and counts; what the worker said wins over the photo.
+**R5.** If an item has 2-3 candidates and confidence below 0.95, the worker shall pick one before Confirm.
+**R6.** If a count cannot be read, it shall be left blank for the worker; the system shall never guess.
+**R7.** For stock out, the system shall compare with the site's material list and show short / extra.
+**R8.** Stock shall change only on Confirm, and a bad or overdrawn request shall change nothing.
+**R9.** Every change shall be logged with time, person, site and lines; a stock count keeps before/after.
+**R10.** The core shall be plain modules plus a two-call HTTP API so other systems can reuse it.
+**R11.** No keys or company data in the repo; demo data is synthetic.

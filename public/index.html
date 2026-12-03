@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grab &amp; Go</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--line:#eceef3;--ac:#4f46e5;--ac2:#eef0ff;--tx:#14151a;--mu:#6b7280;
+--gr:#16a34a;--gr2:#e9f9ef;--rd:#dc2626;--rd2:#fdecec;--bl:#2563eb;--bl2:#e8f0ff;--or:#ea580c;--or2:#fff1e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.45 -apple-system,"PingFang SC","Inter","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh}
+main{max-width:520px;margin:auto;padding:22px 18px 80px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--ac);color:#fff}
+h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}.tag{margin:0;font-size:13px;color:var(--mu)}
+.card{background:var(--card);border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+button,label.btn{border:0;border-radius:14px;padding:12px 16px;font:700 17px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ color:#fff;background:var(--ac);transition:transform .12s,opacity .2s}
+button:active{transform:scale(.97)}button:disabled{opacity:.3;cursor:not-allowed}
+button.sec{background:var(--bg);color:var(--tx)}.mini{padding:8px 12px;font-size:15px;border-radius:12px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.big>button{height:auto;min-height:150px;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;
+ background:var(--card);color:var(--tx);border-radius:24px;padding:18px;gap:6px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.big b{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.big small{font-size:14px;font-weight:500;color:var(--mu);line-height:1.3}
+.big .ic{margin-top:10px;width:52px;height:52px;border-radius:16px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:24px;font-style:normal}
+#mic.rec .ic{background:var(--rd);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}100%{box-shadow:0 0 0 14px rgba(220,38,38,0)}}
+@media (prefers-reduced-motion:reduce){#mic.rec .ic{animation:none}*{transition:none!important}}
+input,select{width:100%;padding:15px 16px;font-size:17px;border-radius:16px;border:1px solid var(--line);margin:14px 0 10px;background:var(--card);color:var(--tx);outline:none}
+input::placeholder{color:#9ca3af}input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac2)}
+select{width:auto;margin:4px 0;padding:8px 10px}
+#go{width:100%;height:54px;font-size:18px;border-radius:16px}
+.pick{text-align:center;margin:10px 0 0;font-size:14px;color:var(--mu)}.pick label{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.ok{color:var(--gr)}.bad{color:var(--rd)}.mu{color:var(--mu);font-size:14px}
+.dir{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.d-out{background:var(--or2);color:var(--or)}.d-in{background:var(--gr2);color:var(--gr)}.d-return{background:var(--bl2);color:var(--bl)}
+.qty{display:flex;align-items:center;gap:6px}.qty b{min-width:34px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+img,video{max-width:100%;max-height:260px;border-radius:18px;display:block;margin-top:12px}video{max-height:none;width:100%}
+h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--bg);border-radius:18px;padding:14px;cursor:pointer;border:1px solid transparent}
+.tile:hover{border-color:var(--ac2)}.tile .n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile:last-child:nth-child(odd){grid-column:span 2}.tile.low{background:var(--rd2)}.tile.low .n{color:var(--rd)}
+.meter{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ac)}.tile.low .meter i{background:var(--rd)}
+details summary{cursor:pointer;list-style:none;font-weight:700;font-size:17px}details summary::-webkit-details-marker{display:none}
+details summary::after{content:"›";float:right;color:var(--mu)}details[open] summary::after{content:"⌄"}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;display:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#toast.err{background:var(--rd)}
+.result{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+footer{text-align:center;color:var(--mu);font-size:12px;margin-top:24px}
+</style></head><body><main>
+<header><div class="brand"><div class="logo">📦</div><div><h1>Grab &amp; Go</h1><p class="tag" id="tTag"></p></div></div><button class="sec mini" id="lang"></button></header>
+<div class="big">
+ <button id="cam"><span><b id="tPhoto"></b><br><small id="tPhotoS"></small></span><i class="ic">📷</i></button>
+ <button id="mic"><span><b id="tMic"></b><br><small id="tMicS"></small></span><i class="ic">🎙️</i></button>
+</div>
+<div id="camBox" class="card" hidden><video id="vid" autoplay playsinline muted></video>
+ <p id="codeN" class="mu" style="margin:6px 0"></p>
+ <div class="big" style="margin-top:8px"><button id="snap">📸<span id="tSnap"></span></button><button class="sec" id="camX">✕<span id="tClose"></span></button></div></div>
+<p class="pick"><label><span id="tPick"></span><input id="file" type="file" accept="image/*" hidden></label></p>
+<input id="say"><div id="pv"></div>
+<button id="go"></button>
+<div id="out"></div>
+<div class="card" id="stock"></div>
+<details class="card"><summary id="tLog"></summary><div id="log"></div></details>
+<details class="card"><summary id="tSet"></summary><div id="set"></div></details>
+<footer>Open source · MIT · Built with Kiro</footer></main><div id="toast"></div>
+<script>
+const T={zh:{photo:"拍照",photoS:"拍货或扫条码",mic:"说一句",micS:"说出去哪、拿什么",say:"例:去阳光小区 / 进货 / 阳光小区退回 / 领3个摄像头",go:"确定",tag:"拍一下,说一句,货就进出了",looking:"识别中…",
+out:"出库 →",in:"入库",return:"退回 ←",which:"哪个工地?说一下。",unsure:"认不准,点一个:",howmany:"数不清,填个数:",
+plan:"材料单",short:"少",extra:"多",ok:"✓",confirm:"✅ 确认",c_out:"✅ 确认出库",c_in:"✅ 确认入库",c_return:"✅ 确认退回",done:"好了,库存已变。",stock:"库存",low:"快没了",count:"盘点改数",
+log:"记录",set:"设置(货品、工地)",item:"新货品:名称,单位,别名…",site:"新工地:名称,别名;货:数,货:数",add:"加",
+none:"没认出东西,说一下数量吧。",noVoice:"这里不能语音,请打字。",listen:"在听…",lang:"EN",who:"人",
+snap:"拍下",close:"关",pick:"或选一张照片",camDeny:"摄像头被拦了:点地址栏的锁,允许摄像头。",camNo:"打不开摄像头。",useFile:"可以选照片。",
+micDeny:"麦克风被拦了:点地址栏的锁,允许麦克风。",micNet:"语音要联网(Chrome 用谷歌服务),请打字。",
+scanned:"已扫",aim:"对准条码会自动扫;没条码就点拍下。",noScan:"这个浏览器扫不了条码,用 Chrome 或扫码枪。",newCode:"新条码",reset:"重置演示数据"},
+en:{photo:"Snap",photoS:"Photo or barcode",mic:"Say it",micS:"Where to, what to take",say:"e.g. going to Sunny Estate / restock / Sunny Estate return",go:"Check",tag:"Snap it. Say it. Stock moves.",looking:"Looking…",
+out:"OUT →",in:"IN",return:"RETURN ←",which:"Which site? Say it.",unsure:"Not sure. Tap one:",howmany:"Can't count. Type it:",
+plan:"Plan",short:"short",extra:"extra",ok:"✓",confirm:"✅ Confirm",c_out:"✅ Confirm take out",c_in:"✅ Confirm stock in",c_return:"✅ Confirm return",done:"Done. Stock updated.",stock:"Stock",low:"running low",count:"Set count",
+log:"History",set:"Setup (items, sites)",item:"New item: name, unit, other names…",site:"New site: name, other names; item:qty, item:qty",add:"Add",
+none:"Nothing seen. Say the counts.",noVoice:"No voice here. Type it.",listen:"Listening…",lang:"中文",who:"by",
+snap:"Snap",close:"Close",pick:"or pick a photo",camDeny:"Camera blocked: click the lock in the address bar, allow camera.",camNo:"Can't open the camera.",useFile:"Pick a photo instead.",
+micDeny:"Mic blocked: click the lock in the address bar, allow microphone.",micNet:"Voice needs the internet. Type it.",
+scanned:"Scanned",aim:"Point at a barcode, or snap a photo.",noScan:"This browser can't read barcodes. Use Chrome, or a scanner gun.",newCode:"New barcode",reset:"Reset demo data"}};
+let L=localStorage.lang||(navigator.language.startsWith("zh")?"zh":"en"),S,R=null,img="";
+const t=k=>T[L][k],$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const UNIT_ZH={roll:"卷",pcs:"个",unit:"台",box:"盒",m:"米",set:"套",bag:"袋"};
+const C=id=>{const c=S.catalog.find(c=>c.id===id)||{name:id,unit:"",aliases:[]};
+ return {...c,name:L==="zh"&&c.aliases?.[0]?c.aliases[0]:c.name,unit:L==="zh"?UNIT_ZH[c.unit]||c.unit:c.unit}};
+function toast(m,err){const e=$("toast");e.textContent=m;e.className=err?"err":"";e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2500)}
+async function api(p,b){const r=await fetch(p,b?{method:"POST",body:JSON.stringify(b)}:{});const d=await r.json();if(!r.ok){toast("⚠ "+d.error,1);throw d}return d}
+function labels(){$("tPhotoS").textContent=t("photoS");$("tMicS").textContent=t("micS");$("tTag").textContent=t("tag");$("tPhoto").textContent=t("photo");$("tSnap").textContent=t("snap");$("tClose").textContent=t("close");$("tPick").textContent=t("pick");$("tMic").textContent=t("mic");$("say").placeholder=t("say");$("go").textContent=t("go");
+ $("lang").textContent=t("lang");$("tLog").textContent=t("log");$("tSet").textContent=t("set")}
+$("lang").onclick=()=>{L=L==="zh"?"en":"zh";localStorage.lang=L;draw()};
+// Shrink to max 1600px JPEG so uploads stay small.
+function setImg(src){const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+ c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.85);
+ img=u.split(",")[1];$("pv").innerHTML=`<img src="${u}">`};im.src=src}
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(r.result);r.readAsDataURL(f)};
+let stream;
+const camErr=e=>toast((e?.name==="NotAllowedError"?t("camDeny"):t("camNo"))+" "+t("useFile"),1);
+$("cam").onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia)return $("file").click();
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920}}});
+  $("vid").srcObject=stream;$("camBox").hidden=false}catch(e){camErr(e);$("file").click()}};
+const camOff=()=>{stream?.getTracks().forEach(x=>x.stop());stream=null;$("camBox").hidden=true};
+$("camX").onclick=()=>{camOff();if(codes.length)check()};
+// Barcodes: the open camera scans by itself (Chrome/Android/Edge). Same code again after 1.5s counts once more.
+let codes=[],lastCode="",lastAt=0,det=null;
+try{if("BarcodeDetector"in window)det=new BarcodeDetector()}catch(e){}
+function addCode(c){const now=Date.now();if(c===lastCode&&now-lastAt<1500)return;lastCode=c;lastAt=now;codes.push(c);
+ navigator.vibrate?.(60);$("codeN").textContent=t("scanned")+" "+codes.length;toast("✓ "+c)}
+async function scanLoop(){if(!stream||!det)return;try{const v=$("vid");if(v.readyState>=2)for(const b of await det.detect(v))addCode(b.rawValue)}catch(e){}
+ setTimeout(scanLoop,250)}
+$("vid").onplaying=()=>{$("codeN").textContent=det?t("aim"):t("noScan");scanLoop()};
+// A USB/Bluetooth scanner gun types the code and presses Enter.
+$("say").onkeydown=e=>{if(e.key!=="Enter")return;const v=$("say").value.trim();
+ if(/^[\w.-]{6,64}$/.test(v)&&/\d{6}/.test(v)){addCode(v);$("say").value="";check()}else check()};
+$("snap").onclick=()=>{const v=$("vid"),c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+ c.getContext("2d").drawImage(v,0,0);setImg(c.toDataURL("image/jpeg",.9));camOff()};
+$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast(t("noVoice"),1);
+ const r=new SR();r.lang=L==="zh"?"zh-CN":"en-US";r.interimResults=true;$("mic").classList.add("rec");$("tMic").textContent=t("listen");
+ r.onresult=e=>{const x=e.results[e.results.length-1];$("say").value=x[0].transcript;if(x.isFinal)check()};
+ r.onerror=e=>toast(e.error==="not-allowed"||e.error==="service-not-allowed"?t("micDeny"):e.error==="network"?t("micNet"):t("noVoice"),1);
+ r.onend=()=>{$("mic").classList.remove("rec");$("tMic").textContent=t("mic")};try{r.start()}catch(e){toast(t("micDeny"),1)}};
+$("go").onclick=()=>check();
+async function check(){toast(t("looking"));R=await api("/api/scan",{image:img,say:$("say").value,codes});drawOut()}
+window.bind=async(code,sel)=>{if(!sel.value)return;S=await api("/api/barcode",{item:sel.value,code});toast(t("done"));check()};
+// Lines the worker sees and can fix before confirming.
+function plan(){if(R.dir!=="out"||!R.site)return[];const s=S.sites.find(x=>x.id===R.site);const h={};R.seen.forEach(x=>h[x.item]=(h[x.item]||0)+(x.qty||0));
+ const o=s.bom.map(b=>({item:b.item,need:b.qty,got:h[b.item]||0}));Object.keys(h).forEach(i=>{if(!s.bom.some(b=>b.item===i))o.push({item:i,need:0,got:h[i]})});return o}
+function drawOut(){if(!R){$("out").innerHTML="";return}
+ const site=S.sites.find(x=>x.id===R.site),needSite=R.dir==="return"&&!site;
+ const uns=R.seen.filter(x=>x.confidence<.95&&x.candidates?.length>1),noq=R.seen.filter(x=>x.qty==null);
+ let h=`<div class="card result"><span class="dir d-${R.dir}">${t(R.dir)}</span> <b>${esc(site?.name||"")}</b>`;
+ if(needSite)h+=`<p class=bad>${t("which")}</p>`;
+ (R.unknown||[]).forEach(c=>h+=`<p>${t("newCode")} <b>${esc(c)}</b> = <select style="font-size:17px;padding:8px;border-radius:10px" onchange="bind('${esc(c)}',this)"><option value="">…</option>${S.catalog.map(x=>`<option value="${x.id}">${esc(C(x.id).name)}</option>`).join("")}</select></p>`);
+ if(!R.seen.length&&!(R.unknown||[]).length)h+=`<p class=bad>${t("none")}</p>`;
+ R.seen.forEach((x,i)=>{const u=uns.includes(x);
+  h+=`<div class=row><span>${esc(C(x.item).name)}${u?`<br><span class=mu>${t("unsure")}</span> ${x.candidates.map(c=>`<button class="sec mini" onclick="pick(${i},'${c}')">${esc(C(c).name)}</button>`).join(" ")}`:""}</span>
+  <span class=qty>${x.qty==null?`<input type=number min=1 style="width:80px;margin:0" placeholder="?" onchange="setQ(${i},this.value)">`
+   :`<button class="sec mini" onclick="bump(${i},-1)">−</button><b>${x.qty}</b><button class="sec mini" onclick="bump(${i},1)">+</button>`}<span class=mu>${esc(C(x.item).unit)}</span></span></div>`});
+ const p=plan();if(p.length){h+=`<p class=mu>${t("plan")}</p>`;p.forEach(l=>{const d=l.got-l.need;
+  h+=`<div class=row><span>${esc(C(l.item).name)}</span><span class="${d?"bad":"ok"}">${l.got}/${l.need} ${d<0?"⚠ "+t("short")+" "+(-d):d>0?"⚠ "+t("extra")+" "+d:t("ok")}</span></div>`})}
+ const can=!needSite&&R.seen.length&&!uns.length&&!noq.length;
+ h+=`<p><button style="width:100%" onclick="confirmIt()" ${can?"":"disabled"}>${t("c_"+R.dir)}</button></p></div>`;$("out").innerHTML=h}
+window.pick=(i,c)=>{Object.assign(R.seen[i],{item:c,confidence:1});delete R.seen[i].candidates;drawOut()};
+window.setQ=(i,v)=>{R.seen[i].qty=+v>0?Math.floor(+v):null;drawOut()};
+window.bump=(i,d)=>{R.seen[i].qty+=d;if(R.seen[i].qty<1)R.seen.splice(i,1);drawOut()};
+window.confirmIt=async()=>{S=await api("/api/confirm",{dir:R.dir,site:R.site,note:$("say").value,lines:R.seen.map(x=>({item:x.item,qty:x.qty}))});
+ R=null;img="";codes=[];$("pv").innerHTML="";$("say").value="";toast(t("done"));draw()};
+function draw(){labels();drawOut();
+ $("stock").innerHTML=`<h2>${t("stock")}</h2><div class=tiles>`+S.catalog.map(c=>{const low=S.low.includes(c.id),n=S.stock[c.id]??0,m=S.min[c.id];
+  const pct=m?Math.min(100,n/(m*3)*100):100;
+  return `<div class="tile${low?" low":""}" title="${t("count")}" onclick="adj('${c.id}')"><div class=nm>${esc(C(c.id).name)}</div>
+  <div><span class=n>${n}</span> <span class=mu>${esc(C(c.id).unit)}</span></div>${low?`<div class=mu style="color:var(--rd)">${t("low")}</div>`:""}
+  <div class=meter><i style="width:${pct}%"></i></div></div>`}).join("")+`</div>`;
+ const nm=id=>esc(C(id).name),sn=id=>esc(S.sites.find(s=>s.id===id)?.name||"");
+ $("log").innerHTML=S.log.slice(0,30).map(r=>`<div class=row><span><span class="dir d-${r.type==="adjust"?"return":r.type}">${r.type==="adjust"?"盘点 / count":t(r.type)}</span> ${sn(r.site)}
+  <br><span class=mu>${new Date(r.at).toLocaleString()} · ${esc(r.who)}</span></span><span>${r.type==="adjust"?`${nm(r.item)} ${r.before}→${r.after}`:r.lines.map(l=>`${nm(l.item)} ${r.type==="out"?"−":"+"}${l.qty}`).join("<br>")}</span></div>`).join("")||"—";
+ $("set").innerHTML=S.sites.map(s=>{const tk=S.bySite[s.id]||{};return `<div class=row><span><b>${esc(s.name)}</b><br><span class=mu>${s.bom.map(b=>`${nm(b.item)} ${tk[b.item]||0}/${b.qty}`).join(" · ")}</span></span></div>`}).join("")
+  +`<input id=ni placeholder="${t("item")}"><button class="sec mini" onclick="addItem()">${t("add")}</button>
+  <input id=ns placeholder="${t("site")}"><button class="sec mini" onclick="addSite()">${t("add")}</button>
+  <p><button class="sec mini" onclick="resetAll()">↺ ${t("reset")}</button></p>`}
+window.resetAll=async()=>{if(!confirm(t("reset")+"?"))return;S=await api("/api/reset",{});R=null;codes=[];toast(t("done"));draw()};
+window.adj=async id=>{const v=prompt(t("count")+" — "+C(id).name,S.stock[id]);if(v===null||v==="")return;S=await api("/api/adjust",{item:id,count:+v,reason:"count"});toast(t("done"));draw()};
+window.addItem=async()=>{const [name,unit,...al]=$("ni").value.split(/[,，]/).map(s=>s.trim());
+ S=await api("/api/item",{id:"i"+Date.now().toString(36),name,unit,aliases:[name,...al]});toast(t("done"));draw()};
+window.addSite=async()=>{const [head,list=""]=$("ns").value.split(/[;；]/);const [name,...al]=head.split(/[,，]/).map(s=>s.trim());
+ const find=n=>S.catalog.find(c=>[c.name,...c.aliases].some(a=>a.toLowerCase()===n.toLowerCase()))?.id;
+ const bom=list.split(/[,，]/).map(x=>x.split(/[:：]/)).filter(x=>x[1]).map(([n,q])=>({item:find(n.trim())||n.trim(),qty:+q}));
+ S=await api("/api/site",{id:"s"+Date.now().toString(36),name,aliases:[name,...al],bom});toast(t("done"));draw()};
+api("/api/state").then(d=>{S=d;draw()});
+</script></body></html>

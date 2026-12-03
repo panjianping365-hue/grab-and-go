@@ -1,0 +1,6 @@
+[
+  {"id":"sunny","name":"Sunny Estate","aliases":["阳光小区","阳光","sunny estate","sunny"],
+   "bom":[{"item":"cat5e","qty":2},{"item":"cam","qty":3},{"item":"switch","qty":1},{"item":"psu","qty":1}]},
+  {"id":"harbor","name":"Harbor Mall","aliases":["海港商场","海港","harbor mall","harbor"],
+   "bom":[{"item":"cat6","qty":4},{"item":"cam","qty":6},{"item":"switch","qty":2}]}
+]

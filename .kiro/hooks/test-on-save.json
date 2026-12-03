@@ -1,0 +1,6 @@
+{
+  "name": "Run tests on save",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.js", "test/**/*.js", "server.js"] },
+  "then": { "type": "askAgent", "prompt": "Run `npm test`. If anything fails, fix the code, not the test, unless the test is wrong." }
+}
